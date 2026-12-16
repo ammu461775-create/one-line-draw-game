@@ -67,7 +67,9 @@
   }
   .studio-sub {
     margin-top: 10px;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
     color: #aaa;
   }
 
@@ -344,11 +346,6 @@
     color: #74c69d;
     border-color: #2d6a4f;
   }
-  .stage-tile.coming-soon {
-    background: #1d1d1d;
-    color: #666;
-    border-style: dashed;
-  }
 </style>
 </head>
 <body>
@@ -360,7 +357,7 @@
     <div>
       <div class="studio-tag">Presents</div>
       <div class="studio-name">Fuku Animation Studio</div>
-      <div class="studio-sub">One Line Draw • 100 Stages</div>
+      <div class="studio-sub">One Line Draw</div>
     </div>
   </div>
 
@@ -373,7 +370,7 @@
 
     <div class="home-menu">
       <button class="menu-btn play-btn" onclick="startPlay()">▶ Play</button>
-      <button class="menu-btn stages-btn" onclick="openStagesModal()">🔢 Stages (1–100)</button>
+      <button class="menu-btn stages-btn" onclick="openStagesModal()">🔢 Stages</button>
       <button class="menu-btn shop-main-btn" onclick="openShop()">🛒 Shop</button>
     </div>
 
@@ -418,10 +415,7 @@
   <!-- Stage Selector Modal -->
   <div id="stagesModal" class="modal-overlay">
     <div class="modal-box">
-      <h2>🔢 Select Stage (1–100)</h2>
-      <p style="font-size:12px; color:#aaa; margin-bottom:8px;">
-        Abhi kuch stages live hain; baaki 100 tak add honge.
-      </p>
+      <h2>🔢 Select Stage</h2>
       <div class="stage-grid" id="stageGrid"></div>
       <button class="ctrl-btn reset-btn" onclick="closeStagesModal()">Close</button>
     </div>
@@ -450,7 +444,7 @@
 
 <script src="levels.js"></script>
 <script>
-  const TOTAL_STAGES = 100;
+  const TOTAL_STAGES = STAGES.length;
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
@@ -459,7 +453,7 @@
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
   let adsRemoved = localStorage.getItem('oneline_ads_removed') === 'true';
 
-  if (currentStageIdx >= STAGES.length) {
+  if (currentStageIdx >= STAGES.length || currentStageIdx < 0) {
     currentStageIdx = 0;
   }
 
@@ -471,6 +465,8 @@
   let isStageWon = false;
   let pointerPos = null;
   let showHint = false;
+  let hintAnimFrame = null;
+  let hintAnimStart = 0;
   let toastTimer = null;
 
   function showToast(msg) {
@@ -509,6 +505,7 @@
   }
 
   function goHome() {
+    stopHintAnimation();
     document.getElementById('winModal').style.display = 'none';
     updateUI();
     showScreen('homeScreen');
@@ -523,23 +520,17 @@
       btn.className = 'stage-tile';
       btn.innerText = String(i + 1);
 
-      const isAvailable = i < STAGES.length;
-      if (!isAvailable) {
-        btn.classList.add('coming-soon');
-        btn.onclick = () => showToast(`Stage ${i + 1} agle batch mein add hoga`);
-      } else {
-        if (completedStages.includes(i)) {
-          btn.classList.add('completed');
-        }
-        if (i === currentStageIdx) {
-          btn.classList.add('current');
-        }
-        btn.onclick = () => {
-          closeStagesModal();
-          showScreen('gameScreen');
-          loadStage(i);
-        };
+      if (completedStages.includes(i)) {
+        btn.classList.add('completed');
       }
+      if (i === currentStageIdx) {
+        btn.classList.add('current');
+      }
+      btn.onclick = () => {
+        closeStagesModal();
+        showScreen('gameScreen');
+        loadStage(i);
+      };
       grid.appendChild(btn);
     }
 
@@ -550,10 +541,29 @@
     document.getElementById('stagesModal').style.display = 'none';
   }
 
+  function startHintAnimation() {
+    stopHintAnimation();
+    hintAnimStart = performance.now();
+    function loop(now) {
+      if (!showHint || isErrorState || isStageWon) return;
+      draw(now);
+      hintAnimFrame = requestAnimationFrame(loop);
+    }
+    hintAnimFrame = requestAnimationFrame(loop);
+  }
+
+  function stopHintAnimation() {
+    if (hintAnimFrame) {
+      cancelAnimationFrame(hintAnimFrame);
+      hintAnimFrame = null;
+    }
+  }
+
   function loadStage(idx) {
     if (idx < 0 || idx >= STAGES.length) {
       idx = 0;
     }
+    stopHintAnimation();
     document.getElementById('winModal').style.display = 'none';
     currentStageIdx = idx;
     visitedEdges = [];
@@ -582,10 +592,102 @@
     return edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
   }
 
-  function draw() {
+  function drawGhostHint(stage, now) {
+    const path = stage.hintPath;
+    if (!path || path.length < 2) return;
+
+    const totalSteps = path.length - 1;
+    // Speed: ~550ms per segment, plus 900ms pause at end before looping
+    const segDuration = 550;
+    const pauseDuration = 900;
+    const cycleDuration = totalSteps * segDuration + pauseDuration;
+    const elapsed = ((now || performance.now()) - hintAnimStart) % cycleDuration;
+    const progress = Math.min(elapsed / segDuration, totalSteps);
+
+    const completedSegs = Math.floor(progress);
+    const partial = progress - completedSegs;
+
+    ctx.save();
+
+    // 1. Soft glowing shadow path already traced by ghost finger
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(255, 213, 79, 0.75)';
+    ctx.shadowBlur = 16;
+
+    // Draw completed segments of ghost shadow
+    for (let i = 0; i < Math.min(completedSegs, totalSteps); i++) {
+      const n1 = stage.nodes[path[i]];
+      const n2 = stage.nodes[path[i + 1]];
+      ctx.beginPath();
+      ctx.moveTo(n1.x, n1.y);
+      ctx.lineTo(n2.x, n2.y);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.28)';
+      ctx.stroke();
+
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(255, 235, 59, 0.75)';
+      ctx.stroke();
+    }
+
+    // Current moving segment & ghost cursor position
+    let ghostX, ghostY;
+    if (completedSegs < totalSteps) {
+      const n1 = stage.nodes[path[completedSegs]];
+      const n2 = stage.nodes[path[completedSegs + 1]];
+      ghostX = n1.x + (n2.x - n1.x) * partial;
+      ghostY = n1.y + (n2.y - n1.y) * partial;
+
+      ctx.beginPath();
+      ctx.moveTo(n1.x, n1.y);
+      ctx.lineTo(ghostX, ghostY);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.32)';
+      ctx.stroke();
+
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(255, 235, 59, 0.85)';
+      ctx.stroke();
+    } else {
+      const lastNode = stage.nodes[path[totalSteps]];
+      ghostX = lastNode.x;
+      ghostY = lastNode.y;
+    }
+
+    // 2. Pulsing START halo on starting node
+    const startNode = stage.nodes[path[0]];
+    const pulse = 18 + Math.sin((now || performance.now()) / 180) * 4;
+    ctx.beginPath();
+    ctx.arc(startNode.x, startNode.y, pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 235, 59, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.font = 'bold 12px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillText('START', startNode.x, startNode.y - 24);
+
+    // 3. Translucent Ghost Finger / Shadow Orb showing exact movement
+    ctx.beginPath();
+    ctx.arc(ghostX, ghostY, 16, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 235, 59, 0.35)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(ghostX, ghostY, 8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function draw(now) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const stage = STAGES[currentStageIdx];
 
+    // Base & visited edges
     stage.edges.forEach(([a, b]) => {
       const visited = isEdgeVisited(a, b);
       ctx.beginPath();
@@ -601,6 +703,12 @@
       ctx.stroke();
     });
 
+    // Ghost shadow demo overlay when hint is active
+    if (showHint && !isErrorState) {
+      drawGhostHint(stage, now);
+    }
+
+    // Active drag line
     if (isDrawing && currentNode !== null && pointerPos && !isErrorState) {
       ctx.beginPath();
       ctx.moveTo(stage.nodes[currentNode].x, stage.nodes[currentNode].y);
@@ -611,9 +719,10 @@
       ctx.stroke();
     }
 
+    // Nodes
     stage.nodes.forEach((node, index) => {
       ctx.beginPath();
-      ctx.arc(node.x, node.y, 14, 0, Math.PI * 2);
+      ctx.arc(node.x, node.y, 13, 0, Math.PI * 2);
       if (isErrorState) {
         ctx.fillStyle = '#ff5252';
         ctx.strokeStyle = '#ff1744';
@@ -625,30 +734,6 @@
       ctx.lineWidth = 3;
       ctx.stroke();
     });
-
-    if (showHint && !isErrorState) {
-      const path = stage.hintPath;
-      ctx.font = 'bold 14px Arial';
-      ctx.textAlign = 'center';
-      const startNode = stage.nodes[path[0]];
-      ctx.fillStyle = '#ffeb3b';
-      ctx.fillText('START', startNode.x, startNode.y - 22);
-
-      for (let i = 0; i < path.length - 1; i++) {
-        const n1 = stage.nodes[path[i]];
-        const n2 = stage.nodes[path[i + 1]];
-        const midX = (n1.x + n2.x) / 2;
-        const midY = (n1.y + n2.y) / 2;
-
-        ctx.beginPath();
-        ctx.arc(midX, midY, 11, 0, Math.PI * 2);
-        ctx.fillStyle = '#ff9800';
-        ctx.fill();
-
-        ctx.fillStyle = '#000';
-        ctx.fillText(i + 1, midX, midY + 5);
-      }
-    }
   }
 
   function getTouchPos(e) {
@@ -662,11 +747,16 @@
 
   function getNearestNode(pos) {
     const nodes = STAGES[currentStageIdx].nodes;
+    let bestIdx = null;
+    let bestDist = 26;
     for (let i = 0; i < nodes.length; i++) {
       const dist = Math.hypot(nodes[i].x - pos.x, nodes[i].y - pos.y);
-      if (dist < 28) return i;
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
     }
-    return null;
+    return bestIdx;
   }
 
   function triggerLiftReset() {
@@ -686,7 +776,11 @@
       currentNode = null;
       isErrorState = false;
       isResetting = false;
-      draw();
+      if (showHint) {
+        startHintAnimation();
+      } else {
+        draw();
+      }
     }, 350);
   }
 
@@ -704,7 +798,7 @@
         pointerPos = pos;
       }
     }
-    draw();
+    if (!showHint) draw();
   }
 
   function handleMove(e) {
@@ -720,7 +814,7 @@
         checkWin();
       }
     }
-    draw();
+    if (!showHint) draw();
   }
 
   function handleEnd() {
@@ -731,7 +825,7 @@
     } else {
       isDrawing = false;
       pointerPos = null;
-      draw();
+      if (!showHint) draw();
     }
   }
 
@@ -741,6 +835,7 @@
       isDrawing = false;
       pointerPos = null;
       isStageWon = true;
+      stopHintAnimation();
       draw();
 
       const clearedStageNum = currentStageIdx + 1;
@@ -770,7 +865,11 @@
     isDrawing = false;
     isErrorState = false;
     pointerPos = null;
-    draw();
+    if (showHint) {
+      startHintAnimation();
+    } else {
+      draw();
+    }
   }
 
   function useHint() {
@@ -780,7 +879,7 @@
       saveState();
       updateUI();
       showHint = true;
-      draw();
+      startHintAnimation();
     } else {
       showToast("Hints khatam! Shop se Hints lein");
       openShop();
