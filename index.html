@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>One Line Draw - 100 Stages</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #121212;
+    color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .top-bar {
+    width: 100%;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e1e1e;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .badge {
+    background: #2c2c2c;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    color: #00e5ff;
+  }
+  .shop-btn {
+    background: linear-gradient(45deg, #ff9800, #ff5722);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #gameCanvas {
+    background: #181818;
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+    touch-action: none;
+  }
+  .controls {
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    background: #1e1e1e;
+  }
+  button.ctrl-btn {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .reset-btn { background: #333; color: #fff; }
+  .hint-btn { background: #00e676; color: #000; }
+
+  #shopModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+  .modal-box {
+    background: #222;
+    padding: 25px;
+    border-radius: 16px;
+    width: 85%;
+    max-width: 350px;
+    text-align: center;
+  }
+  .modal-box h2 { margin-bottom: 15px; color: #ff9800; }
+  .shop-item {
+    background: #333;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .buy-btn {
+    background: #00e5ff;
+    color: #000;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .ad-banner {
+    width: 100%;
+    height: 50px;
+    background: #252525;
+    color: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border-top: 1px solid #333;
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="badge" id="levelDisplay">Stage 1 / 100</div>
+    <div class="badge" id="hintDisplay">💡 Hints: 3</div>
+    <button class="shop-btn" onclick="openShop()">🛒 Shop</button>
+  </div>
+
+  <canvas id="gameCanvas" width="340" height="420"></canvas>
+
+  <div class="controls">
+    <button class="ctrl-btn reset-btn" onclick="resetLevel()">🔄 Reset</button>
+    <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Use Hint</button>
+  </div>
+
+  <div class="ad-banner" id="adBanner">[ Banner Ad Space - Remove in Shop ]</div>
+
+  <div id="shopModal">
+    <div class="modal-box">
+      <h2>🛒 Game Shop</h2>
+      <div class="shop-item">
+        <span>🎥 Watch Ad (+1 Hint)</span>
+        <button class="buy-btn" onclick="watchAdForHint()">Free</button>
+      </div>
+      <div class="shop-item">
+        <span>💡 10 Hints Pack</span>
+        <button class="buy-btn" onclick="buyHints(10)">₹29</button>
+      </div>
+      <div class="shop-item">
+        <span>🚫 Remove All Ads</span>
+        <button class="buy-btn" onclick="removeAds()">₹49</button>
+      </div>
+      <br>
+      <button class="ctrl-btn reset-btn" onclick="closeShop()">Close</button>
+    </div>
+  </div>
+
+<script src="levels.js"></script>
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
+  let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
+  let adsRemoved = localStorage.getItem('oneline_ads_removed') === 'true';
+
+  let visitedEdges = [];
+  let currentNode = null;
+  let isDrawing = false;
+  let pointerPos = null;
+  let showHint = false;
+
+  function saveState() {
+    localStorage.setItem('oneline_stage', String(currentStageIdx));
+    localStorage.setItem('oneline_hints', String(hints));
+    localStorage.setItem('oneline_ads_removed', String(adsRemoved));
+  }
+
+  function updateUI() {
+    document.getElementById('levelDisplay').innerText = `Stage ${currentStageIdx + 1} / 100`;
+    document.getElementById('hintDisplay').innerText = `💡 Hints: ${hints}`;
+    document.getElementById('adBanner').style.display = adsRemoved ? 'none' : 'flex';
+  }
+
+  function loadStage(idx) {
+    if (idx >= STAGES.length) {
+      idx = 0;
+    }
+    currentStageIdx = idx;
+    visitedEdges = [];
+    currentNode = null;
+    isDrawing = false;
+    showHint = false;
+    saveState();
+    updateUI();
+    draw();
+  }
+
+  function edgeKey(a, b) {
+    return a < b ? `${a}-${b}` : `${b}-${a}`;
+  }
+
+  function isEdgeVisited(a, b) {
+    return visitedEdges.includes(edgeKey(a, b));
+  }
+
+  function edgeExists(a, b) {
+    const edges = STAGES[currentStageIdx].edges;
+    return edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const stage = STAGES[currentStageIdx];
+
+    stage.edges.forEach(([a, b]) => {
+      const visited = isEdgeVisited(a, b);
+      ctx.beginPath();
+      ctx.moveTo(stage.nodes[a].x, stage.nodes[a].y);
+      ctx.lineTo(stage.nodes[b].x, stage.nodes[b].y);
+      ctx.lineWidth = visited ? 10 : 6;
+      ctx.strokeStyle = visited ? '#00e5ff' : '#3a3a3a';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    });
+
+    if (isDrawing && currentNode !== null && pointerPos) {
+      ctx.beginPath();
+      ctx.moveTo(stage.nodes[currentNode].x, stage.nodes[currentNode].y);
+      ctx.lineTo(pointerPos.x, pointerPos.y);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    stage.nodes.forEach((node, index) => {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 14, 0, Math.PI * 2);
+      ctx.fillStyle = (index === currentNode) ? '#00e676' : '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#00e5ff';
+      ctx.stroke();
+    });
+
+    if (showHint) {
+      const path = stage.hintPath;
+      ctx.font = 'bold 14px Arial';
+      ctx.textAlign = 'center';
+      const startNode = stage.nodes[path[0]];
+      ctx.fillStyle = '#ffeb3b';
+      ctx.fillText('START', startNode.x, startNode.y - 22);
+
+      for (let i = 0; i < path.length - 1; i++) {
+        const n1 = stage.nodes[path[i]];
+        const n2 = stage.nodes[path[i + 1]];
+        const midX = (n1.x + n2.x) / 2;
+        const midY = (n1.y + n2.y) / 2;
+
+        ctx.beginPath();
+        ctx.arc(midX, midY, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff9800';
+        ctx.fill();
+
+        ctx.fillStyle = '#000';
+        ctx.fillText(i + 1, midX, midY + 5);
+      }
+    }
+  }
+
+  function getTouchPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches ? e.touches[0] : e;
+    return {
+      x: touch.clientX - rect.left,
+      y: touch.clientY - rect.top
+    };
+  }
+
+  function getNearestNode(pos) {
+    const nodes = STAGES[currentStageIdx].nodes;
+    for (let i = 0; i < nodes.length; i++) {
+      const dist = Math.hypot(nodes[i].x - pos.x, nodes[i].y - pos.y);
+      if (dist < 28) return i;
+    }
+    return null;
+  }
+
+  function handleStart(e) {
+    e.preventDefault();
+    const pos = getTouchPos(e);
+    const node = getNearestNode(pos);
+    if (node !== null) {
+      if (currentNode === null) {
+        currentNode = node;
+      }
+      if (node === currentNode) {
+        isDrawing = true;
+        pointerPos = pos;
+      }
+    }
+    draw();
+  }
+
+  function handleMove(e) {
+    if (!isDrawing) return;
+    e.preventDefault();
+    pointerPos = getTouchPos(e);
+    const targetNode = getNearestNode(pointerPos);
+
+    if (targetNode !== null && targetNode !== currentNode) {
+      if (edgeExists(currentNode, targetNode) && !isEdgeVisited(currentNode, targetNode)) {
+        visitedEdges.push(edgeKey(currentNode, targetNode));
+        currentNode = targetNode;
+        checkWin();
+      }
+    }
+    draw();
+  }
+
+  function handleEnd() {
+    isDrawing = false;
+    pointerPos = null;
+    draw();
+  }
+
+  function checkWin() {
+    const totalEdges = STAGES[currentStageIdx].edges.length;
+    if (visitedEdges.length === totalEdges) {
+      isDrawing = false;
+      setTimeout(() => {
+        alert(`🎉 Stage ${currentStageIdx + 1} Clear!`);
+        if (currentStageIdx + 1 < STAGES.length) {
+          loadStage(currentStageIdx + 1);
+        } else {
+          alert(`Abhi ${STAGES.length} stages ready hain. Agle batch mein 100 tak poore karenge!`);
+          loadStage(0);
+        }
+      }, 200);
+    }
+  }
+
+  function resetLevel() {
+    visitedEdges = [];
+    currentNode = null;
+    draw();
+  }
+
+  function useHint() {
+    if (showHint) return;
+    if (hints > 0) {
+      hints--;
+      saveState();
+      updateUI();
+      showHint = true;
+      draw();
+    } else {
+      alert("Hints khatam! Shop se Ad dekh kar ya pack lekar Hints lein.");
+      openShop();
+    }
+  }
+
+  function openShop() { document.getElementById('shopModal').style.display = 'flex'; }
+  function closeShop() { document.getElementById('shopModal').style.display = 'none'; }
+
+  function watchAdForHint() {
+    alert("Rewarded Ad complete (+1 Hint)");
+    hints++;
+    saveState();
+    updateUI();
+    closeShop();
+  }
+
+  function buyHints(count) {
+    alert(`+${count} Hints added (Payment verification step next)`);
+    hints += count;
+    saveState();
+    updateUI();
+    closeShop();
+  }
+
+  function removeAds() {
+    alert("Ads Removed!");
+    adsRemoved = true;
+    saveState();
+    updateUI();
+    closeShop();
+  }
+
+  canvas.addEventListener('touchstart', handleStart, { passive: false });
+  canvas.addEventListener('touchmove', handleMove, { passive: false });
+  canvas.addEventListener('touchend', handleEnd);
+  canvas.addEventListener('mousedown', handleStart);
+  canvas.addEventListener('mousemove', handleMove);
+  canvas.addEventListener('mouseup', handleEnd);
+
+  loadStage(currentStageIdx);
+</script>
+</body>
+</html>
