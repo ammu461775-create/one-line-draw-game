@@ -28,15 +28,18 @@ jobs:
           cp index.html android/app/src/main/assets/index.html
           cp levels.js android/app/src/main/assets/levels.js
 
-      - name: Grant execute permission for gradlew
+      - name: Create Gradle Wrapper if missing
         run: |
           cd android
-          chmod +x gradlew || true
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.5 --no-daemon
+          fi
+          chmod +x gradlew
 
       - name: Build Debug APK
         run: |
           cd android
-          gradle assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
