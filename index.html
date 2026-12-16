@@ -166,6 +166,8 @@
   let visitedEdges = [];
   let currentNode = null;
   let isDrawing = false;
+  let isResetting = false;
+  let isErrorState = false;
   let pointerPos = null;
   let showHint = false;
 
@@ -189,6 +191,9 @@
     visitedEdges = [];
     currentNode = null;
     isDrawing = false;
+    isResetting = false;
+    isErrorState = false;
+    pointerPos = null;
     showHint = false;
     saveState();
     updateUI();
@@ -218,12 +223,16 @@
       ctx.moveTo(stage.nodes[a].x, stage.nodes[a].y);
       ctx.lineTo(stage.nodes[b].x, stage.nodes[b].y);
       ctx.lineWidth = visited ? 10 : 6;
-      ctx.strokeStyle = visited ? '#00e5ff' : '#3a3a3a';
+      if (isErrorState && visited) {
+        ctx.strokeStyle = '#ff1744';
+      } else {
+        ctx.strokeStyle = visited ? '#00e5ff' : '#3a3a3a';
+      }
       ctx.lineCap = 'round';
       ctx.stroke();
     });
 
-    if (isDrawing && currentNode !== null && pointerPos) {
+    if (isDrawing && currentNode !== null && pointerPos && !isErrorState) {
       ctx.beginPath();
       ctx.moveTo(stage.nodes[currentNode].x, stage.nodes[currentNode].y);
       ctx.lineTo(pointerPos.x, pointerPos.y);
@@ -236,14 +245,19 @@
     stage.nodes.forEach((node, index) => {
       ctx.beginPath();
       ctx.arc(node.x, node.y, 14, 0, Math.PI * 2);
-      ctx.fillStyle = (index === currentNode) ? '#00e676' : '#ffffff';
+      if (isErrorState) {
+        ctx.fillStyle = '#ff5252';
+        ctx.strokeStyle = '#ff1744';
+      } else {
+        ctx.fillStyle = (index === currentNode) ? '#00e676' : '#ffffff';
+        ctx.strokeStyle = '#00e5ff';
+      }
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = '#00e5ff';
       ctx.stroke();
     });
 
-    if (showHint) {
+    if (showHint && !isErrorState) {
       const path = stage.hintPath;
       ctx.font = 'bold 14px Arial';
       ctx.textAlign = 'center';
@@ -286,7 +300,29 @@
     return null;
   }
 
+  function triggerLiftReset() {
+    if (isResetting) return;
+    isResetting = true;
+    isDrawing = false;
+    pointerPos = null;
+    isErrorState = true;
+
+    if (navigator.vibrate) {
+      navigator.vibrate(75);
+    }
+    draw();
+
+    setTimeout(() => {
+      visitedEdges = [];
+      currentNode = null;
+      isErrorState = false;
+      isResetting = false;
+      draw();
+    }, 350);
+  }
+
   function handleStart(e) {
+    if (isResetting) return;
     e.preventDefault();
     const pos = getTouchPos(e);
     const node = getNearestNode(pos);
@@ -303,7 +339,7 @@
   }
 
   function handleMove(e) {
-    if (!isDrawing) return;
+    if (!isDrawing || isResetting) return;
     e.preventDefault();
     pointerPos = getTouchPos(e);
     const targetNode = getNearestNode(pointerPos);
@@ -319,15 +355,23 @@
   }
 
   function handleEnd() {
-    isDrawing = false;
-    pointerPos = null;
-    draw();
+    if (!isDrawing || isResetting) return;
+    const totalEdges = STAGES[currentStageIdx].edges.length;
+    if (visitedEdges.length > 0 && visitedEdges.length < totalEdges) {
+      triggerLiftReset();
+    } else {
+      isDrawing = false;
+      pointerPos = null;
+      draw();
+    }
   }
 
   function checkWin() {
     const totalEdges = STAGES[currentStageIdx].edges.length;
     if (visitedEdges.length === totalEdges) {
       isDrawing = false;
+      pointerPos = null;
+      draw();
       setTimeout(() => {
         alert(`🎉 Stage ${currentStageIdx + 1} Clear!`);
         if (currentStageIdx + 1 < STAGES.length) {
@@ -341,13 +385,17 @@
   }
 
   function resetLevel() {
+    if (isResetting) return;
     visitedEdges = [];
     currentNode = null;
+    isDrawing = false;
+    isErrorState = false;
+    pointerPos = null;
     draw();
   }
 
   function useHint() {
-    if (showHint) return;
+    if (showHint || isResetting) return;
     if (hints > 0) {
       hints--;
       saveState();
@@ -390,6 +438,7 @@
   canvas.addEventListener('touchstart', handleStart, { passive: false });
   canvas.addEventListener('touchmove', handleMove, { passive: false });
   canvas.addEventListener('touchend', handleEnd);
+  canvas.addEventListener('touchcancel', handleEnd);
   canvas.addEventListener('mousedown', handleStart);
   canvas.addEventListener('mousemove', handleMove);
   canvas.addEventListener('mouseup', handleEnd);
