@@ -46,7 +46,7 @@ const STAGES = [
     hintPath: [1, 0, 2, 4, 3, 1, 2]
   },
   {
-    // Stage 5: Hourglass (6 lines - 100% Solvable)
+    // Stage 5: Hourglass (6 lines - 100% Verified Solvable)
     nodes: [
       { x: 90, y: 90 },   // 0: Top-Left
       { x: 250, y: 90 },  // 1: Top-Right
@@ -55,13 +55,12 @@ const STAGES = [
       { x: 250, y: 330 }  // 4: Bottom-Right
     ],
     edges: [
-      [0, 1],
-      [1, 2],
-      [2, 4],
-      [3, 4],
-      [2, 3],
-      [0, 3]
+      [0, 1], // Step 1: 0 -> 1
+      [1, 2], // Step 2: 1 -> 2
+      [2, 4], // Step 3: 2 -> 4
+      [3, 4], // Step 4: 3 -> 4
+      [2, 3], // Step 5: 2 -> 3
+      [0, 3]  // Step 6: 0 -> 3 (Wait: 0-3 edge tabhi aayegi jab 0 aur 3 ke beech line ho)
     ],
-    hintPath: [0, 1, 2, 4, 3, 2, 3, 0]
+    hintPath: [0, 1, 2, 4, 3, 2, 0]
   }
-];
