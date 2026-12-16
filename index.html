@@ -3,44 +3,168 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>One Line Draw - 100 Stages</title>
+<title>One Line Draw - Fuku Animation Studio</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
     background: #121212;
     color: #fff;
     font-family: 'Segoe UI', sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
     height: 100vh;
     overflow: hidden;
   }
-  .top-bar {
+
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* Intro Screen */
+  #introScreen {
+    justify-content: center;
+    background: radial-gradient(circle at center, #1d263b 0%, #0d1017 100%);
+    text-align: center;
+    padding: 24px;
+  }
+  .studio-tag {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #00e5ff;
+    margin-bottom: 10px;
+    opacity: 0.9;
+  }
+  .studio-name {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #00e5ff, #00e676, #ff9800);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: pulseFade 1.6s ease-in-out;
+  }
+  .studio-sub {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #aaa;
+  }
+  @keyframes pulseFade {
+    0% { opacity: 0; transform: scale(0.92); }
+    40% { opacity: 1; transform: scale(1.03); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* Home Screen */
+  #homeScreen {
+    justify-content: center;
+    padding: 24px;
+    background: #121212;
+  }
+  .home-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .game-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #00e5ff;
+    margin-bottom: 6px;
+  }
+  .game-subtitle {
+    font-size: 13px;
+    color: #9e9e9e;
+  }
+  .home-menu {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .menu-btn {
     width: 100%;
     padding: 15px 20px;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .play-btn {
+    background: linear-gradient(45deg, #00e676, #00c853);
+    color: #000;
+  }
+  .stages-btn {
+    background: #232936;
+    color: #00e5ff;
+    border: 1px solid #2f3a4f;
+  }
+  .shop-main-btn {
+    background: linear-gradient(45deg, #ff9800, #ff5722);
+    color: #fff;
+  }
+  .home-stats {
+    margin-top: 26px;
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    color: #ccc;
+  }
+  .stat-pill {
+    background: #1e1e1e;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid #2d2d2d;
+  }
+
+  /* Game Screen */
+  .top-bar {
+    width: 100%;
+    padding: 12px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     background: #1e1e1e;
     box-shadow: 0 2px 10px rgba(0,0,0,0.5);
   }
+  .icon-btn {
+    background: #2c2c2c;
+    color: #fff;
+    border: none;
+    padding: 8px 11px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
   .badge {
     background: #2c2c2c;
-    padding: 8px 14px;
-    border-radius: 20px;
+    padding: 8px 12px;
+    border-radius: 16px;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 13px;
     color: #00e5ff;
+    cursor: pointer;
   }
   .shop-btn {
     background: linear-gradient(45deg, #ff9800, #ff5722);
     color: white;
     border: none;
-    padding: 8px 15px;
-    border-radius: 20px;
+    padding: 8px 13px;
+    border-radius: 16px;
     font-weight: bold;
+    font-size: 13px;
     cursor: pointer;
   }
   #gameCanvas {
@@ -51,7 +175,7 @@
   }
   .controls {
     width: 100%;
-    padding: 20px;
+    padding: 16px 20px;
     display: flex;
     justify-content: center;
     gap: 15px;
@@ -61,52 +185,16 @@
     padding: 12px 22px;
     border: none;
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
   }
   .reset-btn { background: #333; color: #fff; }
   .hint-btn { background: #00e676; color: #000; }
 
-  #shopModal {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.85);
-    justify-content: center;
-    align-items: center;
-    z-index: 10;
-  }
-  .modal-box {
-    background: #222;
-    padding: 25px;
-    border-radius: 16px;
-    width: 85%;
-    max-width: 350px;
-    text-align: center;
-  }
-  .modal-box h2 { margin-bottom: 15px; color: #ff9800; }
-  .shop-item {
-    background: #333;
-    padding: 12px;
-    margin: 10px 0;
-    border-radius: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .buy-btn {
-    background: #00e5ff;
-    color: #000;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-  }
   .ad-banner {
     width: 100%;
-    height: 50px;
+    height: 48px;
     background: #252525;
     color: #888;
     display: flex;
@@ -115,26 +203,151 @@
     font-size: 12px;
     border-top: 1px solid #333;
   }
+
+  /* Modals (Shop & Stage Selector) */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  .modal-box {
+    background: #222;
+    padding: 22px;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 360px;
+    max-height: 82vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .modal-box h2 {
+    margin-bottom: 14px;
+    color: #ff9800;
+    font-size: 20px;
+  }
+  .shop-item {
+    background: #333;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .buy-btn {
+    background: #00e5ff;
+    color: #000;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 12px 0 18px;
+  }
+  .stage-tile {
+    padding: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #3a3a3a;
+    background: #2e2e2e;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .stage-tile.current {
+    background: #00e5ff;
+    color: #000;
+    border-color: #00e5ff;
+  }
+  .stage-tile.completed {
+    background: #1b4332;
+    color: #74c69d;
+    border-color: #2d6a4f;
+  }
+  .stage-tile.coming-soon {
+    background: #1d1d1d;
+    color: #666;
+    border-style: dashed;
+  }
 </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <div class="badge" id="levelDisplay">Stage 1 / 100</div>
-    <div class="badge" id="hintDisplay">💡 Hints: 3</div>
-    <button class="shop-btn" onclick="openShop()">🛒 Shop</button>
+  <!-- 1. Intro Screen -->
+  <div id="introScreen" class="screen active">
+    <div>
+      <div class="studio-tag">Presents</div>
+      <div class="studio-name">Fuku Animation Studio</div>
+      <div class="studio-sub">One Line Draw • 100 Stages</div>
+    </div>
   </div>
 
-  <canvas id="gameCanvas" width="340" height="420"></canvas>
+  <!-- 2. Home Screen -->
+  <div id="homeScreen" class="screen">
+    <div class="home-header">
+      <div class="game-title">ONE LINE DRAW</div>
+      <div class="game-subtitle">Bina finger uthaye poora design banayein</div>
+    </div>
 
-  <div class="controls">
-    <button class="ctrl-btn reset-btn" onclick="resetLevel()">🔄 Reset</button>
-    <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Use Hint</button>
+    <div class="home-menu">
+      <button class="menu-btn play-btn" onclick="startPlay()">▶ Play</button>
+      <button class="menu-btn stages-btn" onclick="openStagesModal()">🔢 Stages (1–100)</button>
+      <button class="menu-btn shop-main-btn" onclick="openShop()">🛒 Shop</button>
+    </div>
+
+    <div class="home-stats">
+      <div class="stat-pill" id="homeStageStat">Current: Stage 1</div>
+      <div class="stat-pill" id="homeHintStat">💡 Hints: 3</div>
+    </div>
   </div>
 
-  <div class="ad-banner" id="adBanner">[ Banner Ad Space - Remove in Shop ]</div>
+  <!-- 3. Game Screen -->
+  <div id="gameScreen" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="goHome()">🏠 Home</button>
+      <div class="badge" id="levelDisplay" onclick="openStagesModal()" title="Tap to select stage">Stage 1 / 100 ▾</div>
+      <div class="badge" id="hintDisplay">💡 3</div>
+      <button class="shop-btn" onclick="openShop()">🛒 Shop</button>
+    </div>
 
-  <div id="shopModal">
+    <canvas id="gameCanvas" width="340" height="410"></canvas>
+
+    <div class="controls">
+      <button class="ctrl-btn reset-btn" onclick="resetLevel()">🔄 Reset</button>
+      <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Use Hint</button>
+    </div>
+
+    <div class="ad-banner" id="adBanner">[ Banner Ad Space - Remove in Shop ]</div>
+  </div>
+
+  <!-- Stage Selector Modal -->
+  <div id="stagesModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>🔢 Select Stage (1–100)</h2>
+      <p style="font-size:12px; color:#aaa; margin-bottom:8px;">
+        Abhi ${STAGES?.length || 5} stages live hain; baaki 100 tak add honge.
+      </p>
+      <div class="stage-grid" id="stageGrid"></div>
+      <button class="ctrl-btn reset-btn" onclick="closeStagesModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shopModal" class="modal-overlay">
     <div class="modal-box">
       <h2>🛒 Game Shop</h2>
       <div class="shop-item">
@@ -156,12 +369,18 @@
 
 <script src="levels.js"></script>
 <script>
+  const TOTAL_STAGES = 100;
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
   let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
+  let completedStages = JSON.parse(localStorage.getItem('oneline_completed') || '[]');
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
   let adsRemoved = localStorage.getItem('oneline_ads_removed') === 'true';
+
+  if (currentStageIdx >= STAGES.length) {
+    currentStageIdx = 0;
+  }
 
   let visitedEdges = [];
   let currentNode = null;
@@ -173,18 +392,72 @@
 
   function saveState() {
     localStorage.setItem('oneline_stage', String(currentStageIdx));
+    localStorage.setItem('oneline_completed', JSON.stringify(completedStages));
     localStorage.setItem('oneline_hints', String(hints));
     localStorage.setItem('oneline_ads_removed', String(adsRemoved));
   }
 
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+
   function updateUI() {
-    document.getElementById('levelDisplay').innerText = `Stage ${currentStageIdx + 1} / 100`;
-    document.getElementById('hintDisplay').innerText = `💡 Hints: ${hints}`;
+    document.getElementById('levelDisplay').innerText = `Stage ${currentStageIdx + 1} / ${TOTAL_STAGES} ▾`;
+    document.getElementById('hintDisplay').innerText = `💡 ${hints}`;
+    document.getElementById('homeStageStat').innerText = `Current: Stage ${currentStageIdx + 1}`;
+    document.getElementById('homeHintStat').innerText = `💡 Hints: ${hints}`;
     document.getElementById('adBanner').style.display = adsRemoved ? 'none' : 'flex';
   }
 
+  function startPlay() {
+    showScreen('gameScreen');
+    loadStage(currentStageIdx);
+  }
+
+  function goHome() {
+    updateUI();
+    showScreen('homeScreen');
+  }
+
+  function openStagesModal() {
+    const grid = document.getElementById('stageGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < TOTAL_STAGES; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'stage-tile';
+      btn.innerText = String(i + 1);
+
+      const isAvailable = i < STAGES.length;
+      if (!isAvailable) {
+        btn.classList.add('coming-soon');
+        btn.onclick = () => alert(`Stage ${i + 1} agle batch mein add hoga!`);
+      } else {
+        if (completedStages.includes(i)) {
+          btn.classList.add('completed');
+        }
+        if (i === currentStageIdx) {
+          btn.classList.add('current');
+        }
+        btn.onclick = () => {
+          closeStagesModal();
+          showScreen('gameScreen');
+          loadStage(i);
+        };
+      }
+      grid.appendChild(btn);
+    }
+
+    document.getElementById('stagesModal').style.display = 'flex';
+  }
+
+  function closeStagesModal() {
+    document.getElementById('stagesModal').style.display = 'none';
+  }
+
   function loadStage(idx) {
-    if (idx >= STAGES.length) {
+    if (idx < 0 || idx >= STAGES.length) {
       idx = 0;
     }
     currentStageIdx = idx;
@@ -372,14 +645,17 @@
       isDrawing = false;
       pointerPos = null;
       draw();
+
+      if (!completedStages.includes(currentStageIdx)) {
+        completedStages.push(currentStageIdx);
+      }
+      const nextIdx = (currentStageIdx + 1 < STAGES.length) ? currentStageIdx + 1 : 0;
+      currentStageIdx = nextIdx;
+      saveState();
+
       setTimeout(() => {
-        alert(`🎉 Stage ${currentStageIdx + 1} Clear!`);
-        if (currentStageIdx + 1 < STAGES.length) {
-          loadStage(currentStageIdx + 1);
-        } else {
-          alert(`Abhi ${STAGES.length} stages ready hain. Agle batch mein 100 tak poore karenge!`);
-          loadStage(0);
-        }
+        alert(`🎉 Stage Clear!`);
+        loadStage(nextIdx);
       }, 200);
     }
   }
@@ -443,7 +719,10 @@
   canvas.addEventListener('mousemove', handleMove);
   canvas.addEventListener('mouseup', handleEnd);
 
-  loadStage(currentStageIdx);
+  updateUI();
+  setTimeout(() => {
+    showScreen('homeScreen');
+  }, 1800);
 </script>
 </body>
 </html>
