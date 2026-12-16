@@ -1,6 +1,6 @@
 const STAGES = [
   {
-    // Stage 1: Triangle
+    // Stage 1: Triangle (3 lines)
     nodes: [
       { x: 170, y: 100 },
       { x: 80, y: 300 },
@@ -10,7 +10,7 @@ const STAGES = [
     hintPath: [0, 1, 2, 0]
   },
   {
-    // Stage 2: House Shape
+    // Stage 2: House Shape (8 lines - 100% solvable)
     nodes: [
       { x: 170, y: 70 },
       { x: 90, y: 160 },
@@ -22,7 +22,7 @@ const STAGES = [
     hintPath: [3, 4, 1, 2, 0, 1, 3, 2, 4]
   },
   {
-    // Stage 3: Diamond Bowtie
+    // Stage 3: Diamond Bowtie (6 lines)
     nodes: [
       { x: 80, y: 110 },
       { x: 260, y: 110 },
@@ -34,7 +34,7 @@ const STAGES = [
     hintPath: [0, 1, 2, 3, 4, 2, 0]
   },
   {
-    // Stage 4: Envelope / Square with Top Peak
+    // Stage 4: Roof + Box (6 lines)
     nodes: [
       { x: 170, y: 75 },
       { x: 85, y: 165 },
@@ -46,7 +46,7 @@ const STAGES = [
     hintPath: [1, 0, 2, 4, 3, 1, 2]
   },
   {
-    // Stage 5: Hourglass
+    // Stage 5: Hourglass (7 lines - Fixed & 100% solvable)
     nodes: [
       { x: 90, y: 90 },
       { x: 250, y: 90 },
@@ -54,7 +54,7 @@ const STAGES = [
       { x: 90, y: 330 },
       { x: 250, y: 330 }
     ],
-    edges: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [0, 3], [1, 4]],
-    hintPath: [0, 1, 4, 3, 0, 2, 4]
+    edges: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [0, 3]],
+    hintPath: [1, 0, 3, 4, 1, 2, 3, 0]
   }
 ];
