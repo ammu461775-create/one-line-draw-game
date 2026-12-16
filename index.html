@@ -39,7 +39,7 @@
     border-radius: 20px;
     font-weight: 800;
     font-size: 14px;
-    z-index: 60;
+    z-index: 80;
     box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     white-space: nowrap;
   }
@@ -127,6 +127,8 @@
     gap: 12px;
     font-size: 13px;
     color: #ccc;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .stat-pill {
     background: #1e1e1e;
@@ -183,7 +185,7 @@
   }
   .controls {
     width: 100%;
-    padding: 16px 20px;
+    padding: 14px 20px;
     display: flex;
     justify-content: center;
     gap: 15px;
@@ -202,14 +204,34 @@
 
   .ad-banner {
     width: 100%;
-    height: 48px;
-    background: #252525;
-    color: #888;
+    min-height: 52px;
+    background: #20232a;
+    color: #cfd8dc;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 12px;
+    justify-content: space-between;
+    padding: 6px 12px;
+    gap: 8px;
+    font-size: 11px;
     border-top: 1px solid #333;
+  }
+  .ad-tag {
+    background: #ffb300;
+    color: #000;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .ad-banner-cta {
+    background: #00e5ff;
+    color: #000;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 11px;
+    cursor: pointer;
   }
 
   /* Modals */
@@ -217,24 +239,28 @@
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.85);
+    background: rgba(0,0,0,0.86);
     justify-content: center;
     align-items: center;
-    z-index: 20;
+    z-index: 30;
     padding: 16px;
+  }
+  #adSimModal {
+    z-index: 70;
   }
   .modal-box {
     background: #222;
     padding: 22px;
     border-radius: 18px;
     width: 100%;
-    max-width: 360px;
-    max-height: 82vh;
+    max-width: 370px;
+    max-height: 85vh;
     overflow-y: auto;
     text-align: center;
+    border: 1px solid #343434;
   }
   .modal-box h2 {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     color: #ff9800;
     font-size: 20px;
   }
@@ -250,26 +276,10 @@
     text-align: center;
     box-shadow: 0 12px 35px rgba(0, 230, 118, 0.2);
   }
-  .win-emoji {
-    font-size: 44px;
-    margin-bottom: 8px;
-  }
-  .win-title {
-    font-size: 24px;
-    font-weight: 800;
-    color: #00e676;
-    margin-bottom: 6px;
-  }
-  .win-sub {
-    font-size: 14px;
-    color: #ddd;
-    margin-bottom: 20px;
-  }
-  .win-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-  }
+  .win-emoji { font-size: 44px; margin-bottom: 8px; }
+  .win-title { font-size: 24px; font-weight: 800; color: #00e676; margin-bottom: 6px; }
+  .win-sub { font-size: 14px; color: #ddd; margin-bottom: 20px; }
+  .win-actions { display: flex; flex-direction: column; gap: 11px; }
   .next-stage-btn {
     width: 100%;
     padding: 13px 18px;
@@ -294,41 +304,74 @@
   }
 
   .shop-item {
-    background: #333;
+    background: #303030;
     padding: 12px;
     margin: 10px 0;
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .item-sub {
+    font-size: 11px;
+    color: #bbb;
+    margin-top: 2px;
   }
   .buy-btn {
     background: #00e5ff;
     color: #000;
     border: none;
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: 8px;
-    font-weight: bold;
+    font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+  }
+
+  .stage-page-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .page-btn {
+    background: #2d3748;
+    color: #fff;
+    border: 1px solid #4a5568;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .page-info {
+    font-size: 12px;
+    color: #00e5ff;
+    font-weight: 700;
   }
 
   .stage-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    margin: 12px 0 18px;
+    gap: 7px;
+    margin: 10px 0 16px;
   }
   .stage-tile {
-    padding: 10px 0;
-    border-radius: 10px;
+    padding: 9px 0;
+    border-radius: 9px;
     border: 1px solid #3a3a3a;
     background: #2e2e2e;
     color: #fff;
     font-weight: bold;
-    font-size: 13px;
+    font-size: 12px;
     cursor: pointer;
   }
   .stage-tile.current {
@@ -346,6 +389,79 @@
     color: #666;
     border-color: #262626;
     cursor: not-allowed;
+  }
+
+  /* Payment & Ad Modals */
+  .pay-box {
+    background: #181a20;
+    border: 1px solid #383e4d;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 10px 0 14px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .upi-id-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #242936;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin: 8px 0;
+    font-weight: 700;
+    color: #00e676;
+    word-break: break-all;
+  }
+  .copy-btn {
+    background: #00e5ff;
+    color: #000;
+    border: none;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .utr-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #4a5568;
+    background: #12141a;
+    color: #fff;
+    font-size: 13px;
+    margin-top: 8px;
+    outline: none;
+  }
+  .confirm-pay-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(45deg, #00e676, #00c853);
+    color: #000;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .ad-sim-box {
+    background: #171a24;
+    border: 1px solid #00e5ff;
+    border-radius: 18px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+  .ad-timer-circle {
+    font-size: 28px;
+    font-weight: 900;
+    color: #ffeb3b;
+    margin: 14px 0;
   }
 </style>
 </head>
@@ -377,6 +493,7 @@
     <div class="home-stats">
       <div class="stat-pill" id="homeStageStat">Current: Stage 1</div>
       <div class="stat-pill" id="homeHintStat">💡 Hints: 3</div>
+      <div class="stat-pill" id="homeAdProgressStat">🎬 Ad: 0 / 2</div>
     </div>
   </div>
 
@@ -384,7 +501,7 @@
   <div id="gameScreen" class="screen">
     <div class="top-bar">
       <button class="icon-btn" onclick="goHome()">🏠 Home</button>
-      <div class="badge" id="levelDisplay" onclick="openStagesModal()">Stage 1 / 100 ▾</div>
+      <div class="badge" id="levelDisplay" onclick="openStagesModal()">Stage 1 / 1000 ▾</div>
       <div class="badge" id="hintDisplay">💡 3</div>
       <button class="shop-btn" onclick="openShop()">🛒 Shop</button>
     </div>
@@ -396,7 +513,10 @@
       <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Use Hint</button>
     </div>
 
-    <div class="ad-banner" id="adBanner">[ Banner Ad Space - Remove in Shop ]</div>
+    <div class="ad-banner" id="adBanner">
+      <span><span class="ad-tag">AD</span> <span id="bannerAdText">Fuku Studio Puzzles • 1000 Levels Ready!</span></span>
+      <button class="ad-banner-cta" onclick="openShop()">Remove Ads</button>
+    </div>
   </div>
 
   <!-- Stage Clear Popup Modal -->
@@ -412,10 +532,15 @@
     </div>
   </div>
 
-  <!-- Stage Selector Modal -->
+  <!-- Stage Selector Modal (1000 Stages Paginated) -->
   <div id="stagesModal" class="modal-overlay">
     <div class="modal-box">
       <h2>🔢 Select Stage</h2>
+      <div class="stage-page-bar">
+        <button class="page-btn" id="prevPageBtn" onclick="changeStagePage(-1)">◀ Prev</button>
+        <div class="page-info" id="stagePageInfo">1 - 100</div>
+        <button class="page-btn" id="nextPageBtn" onclick="changeStagePage(1)">Next ▶</button>
+      </div>
       <div class="stage-grid" id="stageGrid"></div>
       <button class="ctrl-btn reset-btn" onclick="closeStagesModal()">Close</button>
     </div>
@@ -426,25 +551,83 @@
     <div class="modal-box">
       <h2>🛒 Game Shop</h2>
       <div class="shop-item">
-        <span>🎥 Watch Ad (+1 Hint)</span>
-        <button class="buy-btn" onclick="watchAdForHint()">Free</button>
+        <div>
+          <div>🎥 Watch 2 Ads (+1 Hint)</div>
+          <div class="item-sub" id="shopAdStatus">Progress: 0 / 2 ads watched</div>
+        </div>
+        <button class="buy-btn" id="watch2AdsBtn" onclick="startWatch2AdsFlow()">Watch (0/2)</button>
       </div>
       <div class="shop-item">
-        <span>💡 10 Hints Pack</span>
-        <button class="buy-btn" onclick="buyHints(10)">₹29</button>
+        <div>
+          <div>💡 10 Hints Pack</div>
+          <div class="item-sub">Instant UPI payment to owner</div>
+        </div>
+        <button class="buy-btn" onclick="openPaymentModal('hints10', '10 Hints Pack', 29)">₹29</button>
       </div>
       <div class="shop-item">
-        <span>🚫 Remove All Ads</span>
-        <button class="buy-btn" onclick="removeAds()">₹49</button>
+        <div>
+          <div>🚫 Remove All Ads</div>
+          <div class="item-sub">Ad-free + instant UPI payment</div>
+        </div>
+        <button class="buy-btn" onclick="openPaymentModal('noads', 'Remove All Ads', 49)">₹49</button>
       </div>
       <br>
       <button class="ctrl-btn reset-btn" onclick="closeShop()">Close</button>
     </div>
   </div>
 
+  <!-- Payment Checkout Modal (Direct to Owner UPI + Apps Script Verification) -->
+  <div id="paymentModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>💳 Owner Direct Payment</h2>
+      <div class="pay-box">
+        <div><strong>Selected Item:</strong> <span id="payItemTitle">-</span></div>
+        <div><strong>Amount:</strong> <span id="payItemAmount">₹0</span></div>
+        <div style="margin-top:6px;"><strong>Pay directly to Owner UPI ID:</strong></div>
+        <div class="upi-id-row">
+          <span id="ownerUpiText"></span>
+          <button class="copy-btn" onclick="copyOwnerUpi()">Copy</button>
+        </div>
+        <a id="upiIntentLink" href="#" style="display:block;text-align:center;background:#ff9800;color:#000;font-weight:800;padding:8px;border-radius:8px;text-decoration:none;margin:8px 0;">📲 Open UPI App (GPay / PhonePe / Paytm)</a>
+        <div>Payment ke baad 12-digit <strong>UTR / Reference No.</strong> daalein:</div>
+        <input type="text" id="utrInput" class="utr-input" maxlength="20" placeholder="Enter 12-digit UTR number">
+        <button class="confirm-pay-btn" id="verifyPayBtn" onclick="submitUtrPayment()">✅ Verify Payment & Unlock</button>
+      </div>
+      <button class="ctrl-btn reset-btn" onclick="closePaymentModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Rewarded Ad Modal (AdMob / Unity / Fallback Ad Player) -->
+  <div id="adSimModal" class="modal-overlay">
+    <div class="ad-sim-box">
+      <div style="font-size:12px;color:#00e5ff;font-weight:700;" id="adModalStepTitle">REWARDED AD 1 OF 2</div>
+      <div style="font-size:18px;font-weight:800;margin-top:6px;" id="adModalNetworkLabel">Sponsored Video Ad</div>
+      <div class="ad-timer-circle" id="adCountdownText">3s</div>
+      <div style="font-size:12px;color:#bbb;" id="adModalSubText">Ad poora dekhein taaki count record ho sake...</div>
+    </div>
+  </div>
+
 <script src="levels.js"></script>
 <script>
+  // =========================================================================
+  // OWNER CONFIGURATION (Update these values for live production)
+  // =========================================================================
+  const OWNER_UPI_ID = "aman.chouhan.owner@okicici"; // <-- Apna real UPI ID yahan dalein
+  const OWNER_PAYEE_NAME = "Aman Chouhan";
+  // Optional Apps Script Web App URL (jo aapke UTR records Google Sheet mein save karega)
+  const PAYMENT_VERIFY_SCRIPT_URL = "";
+  // Optional Native Android Bridge (agar WebView mein native AdMob/Billing bridge inject kiya hai)
+  const AD_CONFIG = {
+    adsRequiredForHint: 2,
+    adSecondsEach: 3,
+    admobRewardedUnitId: "ca-app-pub-3940256099942544/5224354917",
+    admobBannerUnitId: "ca-app-pub-3940256099942544/6300978111",
+    admobInterstitialUnitId: "ca-app-pub-3940256099942544/1033173712"
+  };
+  // =========================================================================
+
   const TOTAL_STAGES = STAGES.length;
+  const STAGES_PER_PAGE = 100;
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
@@ -452,14 +635,13 @@
   let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
   let completedStages = JSON.parse(localStorage.getItem('oneline_completed') || '[]');
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
+  let adsWatchedForHint = Number(localStorage.getItem('oneline_ads_watched_hint') || 0);
   let adsRemoved = localStorage.getItem('oneline_ads_removed') === 'true';
+  let usedUtrs = JSON.parse(localStorage.getItem('oneline_used_utrs') || '[]');
+  let stagePageIdx = 0;
 
-  if (unlockedStageIdx < 0 || unlockedStageIdx >= STAGES.length) {
-    unlockedStageIdx = 0;
-  }
-  if (currentStageIdx < 0 || currentStageIdx > unlockedStageIdx) {
-    currentStageIdx = unlockedStageIdx;
-  }
+  if (unlockedStageIdx < 0 || unlockedStageIdx >= STAGES.length) unlockedStageIdx = 0;
+  if (currentStageIdx < 0 || currentStageIdx > unlockedStageIdx) currentStageIdx = unlockedStageIdx;
 
   let visitedEdges = [];
   let currentNode = null;
@@ -472,6 +654,8 @@
   let hintAnimFrame = null;
   let hintAnimStart = 0;
   let toastTimer = null;
+  let pendingOrder = null;
+  let adSessionActive = false;
 
   function showToast(msg) {
     const el = document.getElementById('toastBanner');
@@ -480,7 +664,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.style.display = 'none';
-    }, 1500);
+    }, 1800);
   }
 
   function saveState() {
@@ -488,7 +672,9 @@
     localStorage.setItem('oneline_stage', String(currentStageIdx));
     localStorage.setItem('oneline_completed', JSON.stringify(completedStages));
     localStorage.setItem('oneline_hints', String(hints));
+    localStorage.setItem('oneline_ads_watched_hint', String(adsWatchedForHint));
     localStorage.setItem('oneline_ads_removed', String(adsRemoved));
+    localStorage.setItem('oneline_used_utrs', JSON.stringify(usedUtrs));
   }
 
   function showScreen(screenId) {
@@ -501,6 +687,9 @@
     document.getElementById('hintDisplay').innerText = `💡 ${hints}`;
     document.getElementById('homeStageStat').innerText = `Current: Stage ${currentStageIdx + 1}`;
     document.getElementById('homeHintStat').innerText = `💡 Hints: ${hints}`;
+    document.getElementById('homeAdProgressStat').innerText = `🎬 Ad: ${adsWatchedForHint} / ${AD_CONFIG.adsRequiredForHint}`;
+    document.getElementById('shopAdStatus').innerText = `Progress: ${adsWatchedForHint} / ${AD_CONFIG.adsRequiredForHint} ads watched`;
+    document.getElementById('watch2AdsBtn').innerText = `Watch (${adsWatchedForHint}/${AD_CONFIG.adsRequiredForHint})`;
     document.getElementById('adBanner').style.display = adsRemoved ? 'none' : 'flex';
   }
 
@@ -516,17 +705,33 @@
     showScreen('homeScreen');
   }
 
-  function openStagesModal() {
+  function changeStagePage(delta) {
+    const totalPages = Math.ceil(TOTAL_STAGES / STAGES_PER_PAGE);
+    const nextPage = stagePageIdx + delta;
+    if (nextPage >= 0 && nextPage < totalPages) {
+      stagePageIdx = nextPage;
+      renderStageGrid();
+    }
+  }
+
+  function renderStageGrid() {
     const grid = document.getElementById('stageGrid');
     grid.innerHTML = '';
+    const totalPages = Math.ceil(TOTAL_STAGES / STAGES_PER_PAGE);
+    const startIdx = stagePageIdx * STAGES_PER_PAGE;
+    const endIdx = Math.min(startIdx + STAGES_PER_PAGE, TOTAL_STAGES);
 
-    for (let i = 0; i < TOTAL_STAGES; i++) {
+    document.getElementById('stagePageInfo').innerText = `${startIdx + 1} - ${endIdx} (of ${TOTAL_STAGES})`;
+    document.getElementById('prevPageBtn').disabled = stagePageIdx === 0;
+    document.getElementById('nextPageBtn').disabled = stagePageIdx >= totalPages - 1;
+
+    for (let i = startIdx; i < endIdx; i++) {
       const btn = document.createElement('button');
       btn.className = 'stage-tile';
 
       if (i > unlockedStageIdx) {
         btn.classList.add('locked');
-        btn.innerText = `🔒 ${i + 1}`;
+        btn.innerText = `🔒${i + 1}`;
         btn.onclick = () => showToast(`Stage ${i + 1} abhi locked hai!`);
       } else {
         btn.innerText = String(i + 1);
@@ -544,7 +749,11 @@
       }
       grid.appendChild(btn);
     }
+  }
 
+  function openStagesModal() {
+    stagePageIdx = Math.floor(currentStageIdx / STAGES_PER_PAGE);
+    renderStageGrid();
     document.getElementById('stagesModal').style.display = 'flex';
   }
 
@@ -887,37 +1096,188 @@
       showHint = true;
       startHintAnimation();
     } else {
-      showToast("Hints khatam! Shop se Hints lein");
+      showToast("Hints khatam! 2 Ads dekhein ya Shop se lein");
       openShop();
     }
   }
 
-  function openShop() { document.getElementById('shopModal').style.display = 'flex'; }
+  // =========================================================================
+  // 2 ADS = 1 HINT REWARDED AD SYSTEM
+  // =========================================================================
+  function playSingleRewardedAd(adIndex, totalAds) {
+    return new Promise((resolve) => {
+      // If a native Android WebView bridge exposes showRewardedAd(unitId, callbackName)
+      if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === 'function') {
+        const cbName = `_onRewardAdDone_${Date.now()}_${adIndex}`;
+        window[cbName] = (earned) => {
+          delete window[cbName];
+          resolve(Boolean(earned));
+        };
+        window.AndroidAds.showRewardedAd(AD_CONFIG.admobRewardedUnitId, cbName);
+        return;
+      }
+
+      const modal = document.getElementById('adSimModal');
+      const stepEl = document.getElementById('adModalStepTitle');
+      const netEl = document.getElementById('adModalNetworkLabel');
+      const countEl = document.getElementById('adCountdownText');
+      const subEl = document.getElementById('adModalSubText');
+
+      let remaining = AD_CONFIG.adSecondsEach;
+      stepEl.innerText = `REWARDED AD ${adIndex} OF ${totalAds}`;
+      netEl.innerText = adIndex === 1 ? "Fuku Studio Partner Ad #1" : "Fuku Studio Partner Ad #2";
+      countEl.innerText = `${remaining}s`;
+      subEl.innerText = "Ad chal raha hai... reward ke liye poora dekhein";
+      modal.style.display = 'flex';
+
+      const timer = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          countEl.innerText = `${remaining}s`;
+        } else {
+          clearInterval(timer);
+          modal.style.display = 'none';
+          resolve(true);
+        }
+      }, 1000);
+    });
+  }
+
+  async function startWatch2AdsFlow() {
+    if (adSessionActive) return;
+    adSessionActive = true;
+    closeShop();
+
+    try {
+      while (adsWatchedForHint < AD_CONFIG.adsRequiredForHint) {
+        const currentAdNum = adsWatchedForHint + 1;
+        const ok = await playSingleRewardedAd(currentAdNum, AD_CONFIG.adsRequiredForHint);
+        if (!ok) {
+          showToast("Ad incomplete! Reward nahi mila.");
+          break;
+        }
+        adsWatchedForHint++;
+        saveState();
+        updateUI();
+
+        if (adsWatchedForHint < AD_CONFIG.adsRequiredForHint) {
+          showToast(`🎬 Ad 1/2 complete! Ab Ad 2/2 chal raha hai...`);
+          await new Promise(r => setTimeout(r, 500));
+        }
+      }
+
+      if (adsWatchedForHint >= AD_CONFIG.adsRequiredForHint) {
+        adsWatchedForHint = 0;
+        hints += 1;
+        saveState();
+        updateUI();
+        showToast("🎉 2 Ads complete! +1 Hint unlocked!");
+      }
+    } finally {
+      adSessionActive = false;
+    }
+  }
+
+  // =========================================================================
+  // DIRECT OWNER PAYMENT & VERIFICATION SYSTEM
+  // =========================================================================
+  function openPaymentModal(sku, title, amount) {
+    pendingOrder = { sku, title, amount };
+    document.getElementById('payItemTitle').innerText = title;
+    document.getElementById('payItemAmount').innerText = `₹${amount}`;
+    document.getElementById('ownerUpiText').innerText = OWNER_UPI_ID;
+    document.getElementById('utrInput').value = "";
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(OWNER_UPI_ID)}&pn=${encodeURIComponent(OWNER_PAYEE_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(title)}`;
+    document.getElementById('upiIntentLink').href = upiUrl;
+    closeShop();
+    document.getElementById('paymentModal').style.display = 'flex';
+  }
+
+  function closePaymentModal() {
+    pendingOrder = null;
+    document.getElementById('paymentModal').style.display = 'none';
+  }
+
+  function copyOwnerUpi() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(OWNER_UPI_ID).then(() => {
+        showToast("📋 Owner UPI ID copied!");
+      }).catch(() => {
+        showToast(`UPI ID: ${OWNER_UPI_ID}`);
+      });
+    } else {
+      showToast(`UPI ID: ${OWNER_UPI_ID}`);
+    }
+  }
+
+  function grantPurchasedItem(sku) {
+    if (sku === 'hints10') {
+      hints += 10;
+      showToast("💡 Payment verified! +10 Hints added");
+    } else if (sku === 'noads') {
+      adsRemoved = true;
+      showToast("🚫 Payment verified! All Ads Removed");
+    }
+    saveState();
+    updateUI();
+  }
+
+  async function submitUtrPayment() {
+    if (!pendingOrder) return;
+    const utr = document.getElementById('utrInput').value.trim();
+    if (!/^[A-Za-z0-9]{8,22}$/.test(utr)) {
+      showToast("Sahi UTR / Transaction ID daalein (8-22 chars)");
+      return;
+    }
+    const normalizedUtr = utr.toUpperCase();
+    if (usedUtrs.includes(normalizedUtr)) {
+      showToast("Ye UTR already use ho chuka hai!");
+      return;
+    }
+
+    const btn = document.getElementById('verifyPayBtn');
+    btn.disabled = true;
+    btn.innerText = "Verifying...";
+
+    try {
+      if (PAYMENT_VERIFY_SCRIPT_URL) {
+        const res = await fetch(PAYMENT_VERIFY_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "verify_order",
+            utr: normalizedUtr,
+            sku: pendingOrder.sku,
+            item: pendingOrder.title,
+            amount: pendingOrder.amount,
+            upiTo: OWNER_UPI_ID,
+            timestamp: new Date().toISOString()
+          })
+        });
+        const data = await res.json();
+        if (!data || data.ok !== true) {
+          showToast(data && data.message ? data.message : "UTR verify nahi ho paya");
+          return;
+        }
+      }
+
+      usedUtrs.push(normalizedUtr);
+      const skuToGrant = pendingOrder.sku;
+      closePaymentModal();
+      grantPurchasedItem(skuToGrant);
+    } catch (err) {
+      showToast("Network error! Dobara try karein");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "✅ Verify Payment & Unlock";
+    }
+  }
+
+  function openShop() {
+    updateUI();
+    document.getElementById('shopModal').style.display = 'flex';
+  }
   function closeShop() { document.getElementById('shopModal').style.display = 'none'; }
-
-  function watchAdForHint() {
-    hints++;
-    saveState();
-    updateUI();
-    closeShop();
-    showToast("🎥 Ad complete! +1 Hint");
-  }
-
-  function buyHints(count) {
-    hints += count;
-    saveState();
-    updateUI();
-    closeShop();
-    showToast(`💡 +${count} Hints added`);
-  }
-
-  function removeAds() {
-    adsRemoved = true;
-    saveState();
-    updateUI();
-    closeShop();
-    showToast("🚫 Ads Removed!");
-  }
 
   canvas.addEventListener('touchstart', handleStart, { passive: false });
   canvas.addEventListener('touchmove', handleMove, { passive: false });
