@@ -26,6 +26,24 @@
     display: flex;
   }
 
+  /* Toast Banner */
+  #toastBanner {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #00e676;
+    color: #000;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 14px;
+    z-index: 60;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+
   /* Intro Screen */
   #introScreen {
     justify-content: center;
@@ -39,7 +57,6 @@
     text-transform: uppercase;
     color: #00e5ff;
     margin-bottom: 10px;
-    opacity: 0.9;
   }
   .studio-name {
     font-size: 28px;
@@ -47,17 +64,11 @@
     background: linear-gradient(90deg, #00e5ff, #00e676, #ff9800);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: pulseFade 1.6s ease-in-out;
   }
   .studio-sub {
     margin-top: 10px;
     font-size: 13px;
     color: #aaa;
-  }
-  @keyframes pulseFade {
-    0% { opacity: 0; transform: scale(0.92); }
-    40% { opacity: 1; transform: scale(1.03); }
-    100% { opacity: 1; transform: scale(1); }
   }
 
   /* Home Screen */
@@ -204,7 +215,7 @@
     border-top: 1px solid #333;
   }
 
-  /* Modals (Shop & Stage Selector) */
+  /* Modals */
   .modal-overlay {
     display: none;
     position: fixed;
@@ -230,6 +241,61 @@
     color: #ff9800;
     font-size: 20px;
   }
+
+  /* Stage Clear Popup */
+  .win-box {
+    background: linear-gradient(180deg, #252b38 0%, #1c1f26 100%);
+    border: 1px solid #00e676;
+    padding: 26px 22px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 330px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0, 230, 118, 0.2);
+  }
+  .win-emoji {
+    font-size: 44px;
+    margin-bottom: 8px;
+  }
+  .win-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #00e676;
+    margin-bottom: 6px;
+  }
+  .win-sub {
+    font-size: 14px;
+    color: #ddd;
+    margin-bottom: 20px;
+  }
+  .win-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .next-stage-btn {
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(45deg, #00e676, #00c853);
+    color: #000;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .replay-stage-btn {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid #444;
+    border-radius: 12px;
+    background: #2e323d;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
   .shop-item {
     background: #333;
     padding: 12px;
@@ -287,6 +353,8 @@
 </head>
 <body>
 
+  <div id="toastBanner"></div>
+
   <!-- 1. Intro Screen -->
   <div id="introScreen" class="screen active">
     <div>
@@ -319,7 +387,7 @@
   <div id="gameScreen" class="screen">
     <div class="top-bar">
       <button class="icon-btn" onclick="goHome()">🏠 Home</button>
-      <div class="badge" id="levelDisplay" onclick="openStagesModal()" title="Tap to select stage">Stage 1 / 100 ▾</div>
+      <div class="badge" id="levelDisplay" onclick="openStagesModal()">Stage 1 / 100 ▾</div>
       <div class="badge" id="hintDisplay">💡 3</div>
       <button class="shop-btn" onclick="openShop()">🛒 Shop</button>
     </div>
@@ -334,12 +402,25 @@
     <div class="ad-banner" id="adBanner">[ Banner Ad Space - Remove in Shop ]</div>
   </div>
 
+  <!-- Stage Clear Popup Modal -->
+  <div id="winModal" class="modal-overlay">
+    <div class="win-box">
+      <div class="win-emoji">🏆</div>
+      <div class="win-title">Congratulations!</div>
+      <div class="win-sub" id="winStageText">Stage 1 Complete!</div>
+      <div class="win-actions">
+        <button class="next-stage-btn" onclick="goNextStage()">➡ Next Stage</button>
+        <button class="replay-stage-btn" onclick="replayCurrentStage()">🔄 Play Again</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Stage Selector Modal -->
   <div id="stagesModal" class="modal-overlay">
     <div class="modal-box">
       <h2>🔢 Select Stage (1–100)</h2>
       <p style="font-size:12px; color:#aaa; margin-bottom:8px;">
-        Abhi ${STAGES?.length || 5} stages live hain; baaki 100 tak add honge.
+        Abhi kuch stages live hain; baaki 100 tak add honge.
       </p>
       <div class="stage-grid" id="stageGrid"></div>
       <button class="ctrl-btn reset-btn" onclick="closeStagesModal()">Close</button>
@@ -387,8 +468,20 @@
   let isDrawing = false;
   let isResetting = false;
   let isErrorState = false;
+  let isStageWon = false;
   let pointerPos = null;
   let showHint = false;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBanner');
+    el.innerText = msg;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.style.display = 'none';
+    }, 1500);
+  }
 
   function saveState() {
     localStorage.setItem('oneline_stage', String(currentStageIdx));
@@ -416,6 +509,7 @@
   }
 
   function goHome() {
+    document.getElementById('winModal').style.display = 'none';
     updateUI();
     showScreen('homeScreen');
   }
@@ -432,7 +526,7 @@
       const isAvailable = i < STAGES.length;
       if (!isAvailable) {
         btn.classList.add('coming-soon');
-        btn.onclick = () => alert(`Stage ${i + 1} agle batch mein add hoga!`);
+        btn.onclick = () => showToast(`Stage ${i + 1} agle batch mein add hoga`);
       } else {
         if (completedStages.includes(i)) {
           btn.classList.add('completed');
@@ -460,12 +554,14 @@
     if (idx < 0 || idx >= STAGES.length) {
       idx = 0;
     }
+    document.getElementById('winModal').style.display = 'none';
     currentStageIdx = idx;
     visitedEdges = [];
     currentNode = null;
     isDrawing = false;
     isResetting = false;
     isErrorState = false;
+    isStageWon = false;
     pointerPos = null;
     showHint = false;
     saveState();
@@ -574,7 +670,7 @@
   }
 
   function triggerLiftReset() {
-    if (isResetting) return;
+    if (isResetting || isStageWon) return;
     isResetting = true;
     isDrawing = false;
     pointerPos = null;
@@ -595,7 +691,7 @@
   }
 
   function handleStart(e) {
-    if (isResetting) return;
+    if (isResetting || isStageWon) return;
     e.preventDefault();
     const pos = getTouchPos(e);
     const node = getNearestNode(pos);
@@ -612,7 +708,7 @@
   }
 
   function handleMove(e) {
-    if (!isDrawing || isResetting) return;
+    if (!isDrawing || isResetting || isStageWon) return;
     e.preventDefault();
     pointerPos = getTouchPos(e);
     const targetNode = getNearestNode(pointerPos);
@@ -628,7 +724,7 @@
   }
 
   function handleEnd() {
-    if (!isDrawing || isResetting) return;
+    if (!isDrawing || isResetting || isStageWon) return;
     const totalEdges = STAGES[currentStageIdx].edges.length;
     if (visitedEdges.length > 0 && visitedEdges.length < totalEdges) {
       triggerLiftReset();
@@ -644,24 +740,31 @@
     if (visitedEdges.length === totalEdges) {
       isDrawing = false;
       pointerPos = null;
+      isStageWon = true;
       draw();
 
+      const clearedStageNum = currentStageIdx + 1;
       if (!completedStages.includes(currentStageIdx)) {
         completedStages.push(currentStageIdx);
       }
-      const nextIdx = (currentStageIdx + 1 < STAGES.length) ? currentStageIdx + 1 : 0;
-      currentStageIdx = nextIdx;
       saveState();
 
-      setTimeout(() => {
-        alert(`🎉 Stage Clear!`);
-        loadStage(nextIdx);
-      }, 200);
+      document.getElementById('winStageText').innerText = `Stage ${clearedStageNum} Complete!`;
+      document.getElementById('winModal').style.display = 'flex';
     }
   }
 
+  function goNextStage() {
+    const nextIdx = (currentStageIdx + 1 < STAGES.length) ? currentStageIdx + 1 : 0;
+    loadStage(nextIdx);
+  }
+
+  function replayCurrentStage() {
+    loadStage(currentStageIdx);
+  }
+
   function resetLevel() {
-    if (isResetting) return;
+    if (isResetting || isStageWon) return;
     visitedEdges = [];
     currentNode = null;
     isDrawing = false;
@@ -671,7 +774,7 @@
   }
 
   function useHint() {
-    if (showHint || isResetting) return;
+    if (showHint || isResetting || isStageWon) return;
     if (hints > 0) {
       hints--;
       saveState();
@@ -679,7 +782,7 @@
       showHint = true;
       draw();
     } else {
-      alert("Hints khatam! Shop se Ad dekh kar ya pack lekar Hints lein.");
+      showToast("Hints khatam! Shop se Hints lein");
       openShop();
     }
   }
@@ -688,27 +791,27 @@
   function closeShop() { document.getElementById('shopModal').style.display = 'none'; }
 
   function watchAdForHint() {
-    alert("Rewarded Ad complete (+1 Hint)");
     hints++;
     saveState();
     updateUI();
     closeShop();
+    showToast("🎥 Ad complete! +1 Hint");
   }
 
   function buyHints(count) {
-    alert(`+${count} Hints added (Payment verification step next)`);
     hints += count;
     saveState();
     updateUI();
     closeShop();
+    showToast(`💡 +${count} Hints added`);
   }
 
   function removeAds() {
-    alert("Ads Removed!");
     adsRemoved = true;
     saveState();
     updateUI();
     closeShop();
+    showToast("🚫 Ads Removed!");
   }
 
   canvas.addEventListener('touchstart', handleStart, { passive: false });
