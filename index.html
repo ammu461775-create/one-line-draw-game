@@ -87,11 +87,6 @@
     font-size: 32px;
     font-weight: 800;
     color: #00e5ff;
-    margin-bottom: 6px;
-  }
-  .game-subtitle {
-    font-size: 13px;
-    color: #9e9e9e;
   }
   .home-menu {
     width: 100%;
@@ -333,7 +328,7 @@
     background: #2e2e2e;
     color: #fff;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
   }
   .stage-tile.current {
@@ -345,6 +340,12 @@
     background: #1b4332;
     color: #74c69d;
     border-color: #2d6a4f;
+  }
+  .stage-tile.locked {
+    background: #191919;
+    color: #666;
+    border-color: #262626;
+    cursor: not-allowed;
   }
 </style>
 </head>
@@ -365,7 +366,6 @@
   <div id="homeScreen" class="screen">
     <div class="home-header">
       <div class="game-title">ONE LINE DRAW</div>
-      <div class="game-subtitle">Bina finger uthaye poora design banayein</div>
     </div>
 
     <div class="home-menu">
@@ -448,13 +448,17 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
+  let unlockedStageIdx = Number(localStorage.getItem('oneline_unlocked') || 0);
   let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
   let completedStages = JSON.parse(localStorage.getItem('oneline_completed') || '[]');
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
   let adsRemoved = localStorage.getItem('oneline_ads_removed') === 'true';
 
-  if (currentStageIdx >= STAGES.length || currentStageIdx < 0) {
-    currentStageIdx = 0;
+  if (unlockedStageIdx < 0 || unlockedStageIdx >= STAGES.length) {
+    unlockedStageIdx = 0;
+  }
+  if (currentStageIdx < 0 || currentStageIdx > unlockedStageIdx) {
+    currentStageIdx = unlockedStageIdx;
   }
 
   let visitedEdges = [];
@@ -480,6 +484,7 @@
   }
 
   function saveState() {
+    localStorage.setItem('oneline_unlocked', String(unlockedStageIdx));
     localStorage.setItem('oneline_stage', String(currentStageIdx));
     localStorage.setItem('oneline_completed', JSON.stringify(completedStages));
     localStorage.setItem('oneline_hints', String(hints));
@@ -518,19 +523,25 @@
     for (let i = 0; i < TOTAL_STAGES; i++) {
       const btn = document.createElement('button');
       btn.className = 'stage-tile';
-      btn.innerText = String(i + 1);
 
-      if (completedStages.includes(i)) {
-        btn.classList.add('completed');
+      if (i > unlockedStageIdx) {
+        btn.classList.add('locked');
+        btn.innerText = `🔒 ${i + 1}`;
+        btn.onclick = () => showToast(`Stage ${i + 1} abhi locked hai!`);
+      } else {
+        btn.innerText = String(i + 1);
+        if (completedStages.includes(i)) {
+          btn.classList.add('completed');
+        }
+        if (i === currentStageIdx) {
+          btn.classList.add('current');
+        }
+        btn.onclick = () => {
+          closeStagesModal();
+          showScreen('gameScreen');
+          loadStage(i);
+        };
       }
-      if (i === currentStageIdx) {
-        btn.classList.add('current');
-      }
-      btn.onclick = () => {
-        closeStagesModal();
-        showScreen('gameScreen');
-        loadStage(i);
-      };
       grid.appendChild(btn);
     }
 
@@ -545,9 +556,10 @@
     stopHintAnimation();
     hintAnimStart = performance.now();
     function loop(now) {
-      if (!showHint || isErrorState || isStageWon) return;
       draw(now);
-      hintAnimFrame = requestAnimationFrame(loop);
+      if (showHint && !isErrorState && !isStageWon) {
+        hintAnimFrame = requestAnimationFrame(loop);
+      }
     }
     hintAnimFrame = requestAnimationFrame(loop);
   }
@@ -560,7 +572,7 @@
   }
 
   function loadStage(idx) {
-    if (idx < 0 || idx >= STAGES.length) {
+    if (idx < 0 || idx > unlockedStageIdx || idx >= STAGES.length) {
       idx = 0;
     }
     stopHintAnimation();
@@ -597,7 +609,6 @@
     if (!path || path.length < 2) return;
 
     const totalSteps = path.length - 1;
-    // Speed: ~550ms per segment, plus 900ms pause at end before looping
     const segDuration = 550;
     const pauseDuration = 900;
     const cycleDuration = totalSteps * segDuration + pauseDuration;
@@ -608,14 +619,11 @@
     const partial = progress - completedSegs;
 
     ctx.save();
-
-    // 1. Soft glowing shadow path already traced by ghost finger
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(255, 213, 79, 0.75)';
+    ctx.shadowColor = 'rgba(255, 213, 79, 0.8)';
     ctx.shadowBlur = 16;
 
-    // Draw completed segments of ghost shadow
     for (let i = 0; i < Math.min(completedSegs, totalSteps); i++) {
       const n1 = stage.nodes[path[i]];
       const n2 = stage.nodes[path[i + 1]];
@@ -631,7 +639,6 @@
       ctx.stroke();
     }
 
-    // Current moving segment & ghost cursor position
     let ghostX, ghostY;
     if (completedSegs < totalSteps) {
       const n1 = stage.nodes[path[completedSegs]];
@@ -643,11 +650,11 @@
       ctx.moveTo(n1.x, n1.y);
       ctx.lineTo(ghostX, ghostY);
       ctx.lineWidth = 14;
-      ctx.strokeStyle = 'rgba(255, 213, 79, 0.32)';
+      ctx.strokeStyle = 'rgba(255, 213, 79, 0.34)';
       ctx.stroke();
 
       ctx.lineWidth = 5;
-      ctx.strokeStyle = 'rgba(255, 235, 59, 0.85)';
+      ctx.strokeStyle = 'rgba(255, 235, 59, 0.88)';
       ctx.stroke();
     } else {
       const lastNode = stage.nodes[path[totalSteps]];
@@ -655,7 +662,6 @@
       ghostY = lastNode.y;
     }
 
-    // 2. Pulsing START halo on starting node
     const startNode = stage.nodes[path[0]];
     const pulse = 18 + Math.sin((now || performance.now()) / 180) * 4;
     ctx.beginPath();
@@ -669,7 +675,6 @@
     ctx.fillStyle = '#ffeb3b';
     ctx.fillText('START', startNode.x, startNode.y - 24);
 
-    // 3. Translucent Ghost Finger / Shadow Orb showing exact movement
     ctx.beginPath();
     ctx.arc(ghostX, ghostY, 16, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 235, 59, 0.35)';
@@ -677,7 +682,7 @@
 
     ctx.beginPath();
     ctx.arc(ghostX, ghostY, 8, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
     ctx.fill();
 
     ctx.restore();
@@ -687,7 +692,6 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const stage = STAGES[currentStageIdx];
 
-    // Base & visited edges
     stage.edges.forEach(([a, b]) => {
       const visited = isEdgeVisited(a, b);
       ctx.beginPath();
@@ -703,12 +707,10 @@
       ctx.stroke();
     });
 
-    // Ghost shadow demo overlay when hint is active
     if (showHint && !isErrorState) {
       drawGhostHint(stage, now);
     }
 
-    // Active drag line
     if (isDrawing && currentNode !== null && pointerPos && !isErrorState) {
       ctx.beginPath();
       ctx.moveTo(stage.nodes[currentNode].x, stage.nodes[currentNode].y);
@@ -719,7 +721,6 @@
       ctx.stroke();
     }
 
-    // Nodes
     stage.nodes.forEach((node, index) => {
       ctx.beginPath();
       ctx.arc(node.x, node.y, 13, 0, Math.PI * 2);
@@ -842,6 +843,9 @@
       if (!completedStages.includes(currentStageIdx)) {
         completedStages.push(currentStageIdx);
       }
+      if (currentStageIdx + 1 < STAGES.length && currentStageIdx + 1 > unlockedStageIdx) {
+        unlockedStageIdx = currentStageIdx + 1;
+      }
       saveState();
 
       document.getElementById('winStageText').innerText = `Stage ${clearedStageNum} Complete!`;
@@ -850,7 +854,9 @@
   }
 
   function goNextStage() {
-    const nextIdx = (currentStageIdx + 1 < STAGES.length) ? currentStageIdx + 1 : 0;
+    const nextIdx = (currentStageIdx + 1 <= unlockedStageIdx && currentStageIdx + 1 < STAGES.length)
+      ? currentStageIdx + 1
+      : currentStageIdx;
     loadStage(nextIdx);
   }
 
