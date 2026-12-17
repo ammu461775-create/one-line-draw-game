@@ -38,7 +38,7 @@
     padding: 10px 18px;
     border-radius: 20px;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 13px;
     z-index: 80;
     box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     white-space: nowrap;
@@ -124,15 +124,15 @@
   .home-stats {
     margin-top: 26px;
     display: flex;
-    gap: 12px;
-    font-size: 13px;
+    gap: 10px;
+    font-size: 12px;
     color: #ccc;
     flex-wrap: wrap;
     justify-content: center;
   }
   .stat-pill {
     background: #1e1e1e;
-    padding: 8px 14px;
+    padding: 8px 13px;
     border-radius: 20px;
     border: 1px solid #2d2d2d;
   }
@@ -185,22 +185,23 @@
   }
   .controls {
     width: 100%;
-    padding: 14px 20px;
+    padding: 12px 14px;
     display: flex;
     justify-content: center;
-    gap: 15px;
+    gap: 10px;
     background: #1e1e1e;
   }
   button.ctrl-btn {
-    padding: 12px 22px;
+    padding: 11px 16px;
     border: none;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
   }
   .reset-btn { background: #333; color: #fff; }
   .hint-btn { background: #00e676; color: #000; }
+  .skip-btn { background: #ff9800; color: #000; }
 
   .ad-banner {
     width: 100%;
@@ -232,6 +233,7 @@
     font-weight: 800;
     font-size: 11px;
     cursor: pointer;
+    white-space: nowrap;
   }
 
   /* Modals */
@@ -318,7 +320,7 @@
   .item-sub {
     font-size: 11px;
     color: #bbb;
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .buy-btn {
     background: #00e5ff;
@@ -329,6 +331,11 @@
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+  }
+  .buy-btn:disabled {
+    background: #16a34a;
+    color: #fff;
+    cursor: default;
   }
 
   .stage-page-bar {
@@ -391,63 +398,7 @@
     cursor: not-allowed;
   }
 
-  /* Payment & Ad Modals */
-  .pay-box {
-    background: #181a20;
-    border: 1px solid #383e4d;
-    border-radius: 14px;
-    padding: 14px;
-    margin: 10px 0 14px;
-    text-align: left;
-    font-size: 12px;
-    line-height: 1.5;
-  }
-  .upi-id-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #242936;
-    padding: 8px 10px;
-    border-radius: 8px;
-    margin: 8px 0;
-    font-weight: 700;
-    color: #00e676;
-    word-break: break-all;
-  }
-  .copy-btn {
-    background: #00e5ff;
-    color: #000;
-    border: none;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    margin-left: 8px;
-  }
-  .utr-input {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid #4a5568;
-    background: #12141a;
-    color: #fff;
-    font-size: 13px;
-    margin-top: 8px;
-    outline: none;
-  }
-  .confirm-pay-btn {
-    width: 100%;
-    padding: 11px;
-    border: none;
-    border-radius: 10px;
-    background: linear-gradient(45deg, #00e676, #00c853);
-    color: #000;
-    font-weight: 800;
-    font-size: 14px;
-    cursor: pointer;
-    margin-top: 10px;
-  }
+  /* Ad Modal */
   .ad-sim-box {
     background: #171a24;
     border: 1px solid #00e5ff;
@@ -487,13 +438,14 @@
     <div class="home-menu">
       <button class="menu-btn play-btn" onclick="startPlay()">▶ Play</button>
       <button class="menu-btn stages-btn" onclick="openStagesModal()">🔢 Stages</button>
-      <button class="menu-btn shop-main-btn" onclick="openShop()">🛒 Shop</button>
+      <button class="menu-btn shop-main-btn" onclick="openShop()">🎁 Rewards</button>
     </div>
 
     <div class="home-stats">
       <div class="stat-pill" id="homeStageStat">Current: Stage 1</div>
       <div class="stat-pill" id="homeHintStat">💡 Hints: 3</div>
-      <div class="stat-pill" id="homeAdProgressStat">🎬 Ad: 0 / 2</div>
+      <div class="stat-pill" id="homeAdHintStat">🎬 Hint Ads: 0/6</div>
+      <div class="stat-pill" id="homeNoAdsStat">🚫 Ads: ON</div>
     </div>
   </div>
 
@@ -503,19 +455,20 @@
       <button class="icon-btn" onclick="goHome()">🏠 Home</button>
       <div class="badge" id="levelDisplay" onclick="openStagesModal()">Stage 1 / 1000 ▾</div>
       <div class="badge" id="hintDisplay">💡 3</div>
-      <button class="shop-btn" onclick="openShop()">🛒 Shop</button>
+      <button class="shop-btn" onclick="openShop()">🎁 Ads</button>
     </div>
 
     <canvas id="gameCanvas" width="340" height="410"></canvas>
 
     <div class="controls">
       <button class="ctrl-btn reset-btn" onclick="resetLevel()">🔄 Reset</button>
-      <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Use Hint</button>
+      <button class="ctrl-btn hint-btn" onclick="useHint()">💡 Hint</button>
+      <button class="ctrl-btn skip-btn" onclick="skipStageWithAd()">⏭ Skip (Ad)</button>
     </div>
 
     <div class="ad-banner" id="adBanner">
       <span><span class="ad-tag">AD</span> <span id="bannerAdText">Fuku Studio Puzzles • 1000 Levels Ready!</span></span>
-      <button class="ad-banner-cta" onclick="openShop()">Remove Ads</button>
+      <button class="ad-banner-cta" onclick="openShop()">30m Ad-Free</button>
     </div>
   </div>
 
@@ -546,79 +499,56 @@
     </div>
   </div>
 
-  <!-- Shop Modal -->
+  <!-- Ad Rewards Modal (No Paid Purchases) -->
   <div id="shopModal" class="modal-overlay">
     <div class="modal-box">
-      <h2>🛒 Game Shop</h2>
+      <h2>🎁 Free Ad Rewards</h2>
       <div class="shop-item">
         <div>
-          <div>🎥 Watch 2 Ads (+1 Hint)</div>
-          <div class="item-sub" id="shopAdStatus">Progress: 0 / 2 ads watched</div>
+          <div>💡 Watch 6 Ads → +8 Hints</div>
+          <div class="item-sub" id="shopHintAdStatus">Progress: 0 / 6 ads watched</div>
         </div>
-        <button class="buy-btn" id="watch2AdsBtn" onclick="startWatch2AdsFlow()">Watch (0/2)</button>
+        <button class="buy-btn" id="watchHintAdsBtn" onclick="startHintAdsFlow()">Watch (0/6)</button>
       </div>
       <div class="shop-item">
         <div>
-          <div>💡 10 Hints Pack</div>
-          <div class="item-sub">Instant UPI payment to owner</div>
+          <div>🚫 Watch 10 Ads → 30m No Ads</div>
+          <div class="item-sub" id="shopNoAdsStatus">Progress: 0 / 10 ads watched</div>
         </div>
-        <button class="buy-btn" onclick="openPaymentModal('hints10', '10 Hints Pack', 29)">₹29</button>
+        <button class="buy-btn" id="watchNoAdsBtn" onclick="startNoAdsFlow()">Watch (0/10)</button>
       </div>
       <div class="shop-item">
         <div>
-          <div>🚫 Remove All Ads</div>
-          <div class="item-sub">Ad-free + instant UPI payment</div>
+          <div>⏭ Skip Current Stage</div>
+          <div class="item-sub">1 Rewarded Ad dekh kar next stage par jaayein</div>
         </div>
-        <button class="buy-btn" onclick="openPaymentModal('noads', 'Remove All Ads', 49)">₹49</button>
+        <button class="buy-btn" onclick="skipStageFromModal()">Watch (1 Ad)</button>
       </div>
       <br>
       <button class="ctrl-btn reset-btn" onclick="closeShop()">Close</button>
     </div>
   </div>
 
-  <!-- Payment Checkout Modal (Direct to Owner UPI + Apps Script Verification) -->
-  <div id="paymentModal" class="modal-overlay">
-    <div class="modal-box">
-      <h2>💳 Owner Direct Payment</h2>
-      <div class="pay-box">
-        <div><strong>Selected Item:</strong> <span id="payItemTitle">-</span></div>
-        <div><strong>Amount:</strong> <span id="payItemAmount">₹0</span></div>
-        <div style="margin-top:6px;"><strong>Pay directly to Owner UPI ID:</strong></div>
-        <div class="upi-id-row">
-          <span id="ownerUpiText"></span>
-          <button class="copy-btn" onclick="copyOwnerUpi()">Copy</button>
-        </div>
-        <a id="upiIntentLink" href="#" style="display:block;text-align:center;background:#ff9800;color:#000;font-weight:800;padding:8px;border-radius:8px;text-decoration:none;margin:8px 0;">📲 Open UPI App (GPay / PhonePe / Paytm)</a>
-        <div>Payment ke baad 12-digit <strong>UTR / Reference No.</strong> daalein:</div>
-        <input type="text" id="utrInput" class="utr-input" maxlength="20" placeholder="Enter 12-digit UTR number">
-        <button class="confirm-pay-btn" id="verifyPayBtn" onclick="submitUtrPayment()">✅ Verify Payment & Unlock</button>
-      </div>
-      <button class="ctrl-btn reset-btn" onclick="closePaymentModal()">Cancel</button>
-    </div>
-  </div>
-
-  <!-- Rewarded Ad Modal (AdMob / Unity / Fallback Ad Player) -->
+  <!-- Rewarded Ad Modal (AdMob / Native Bridge / Fallback Simulator) -->
   <div id="adSimModal" class="modal-overlay">
     <div class="ad-sim-box">
-      <div style="font-size:12px;color:#00e5ff;font-weight:700;" id="adModalStepTitle">REWARDED AD 1 OF 2</div>
+      <div style="font-size:12px;color:#00e5ff;font-weight:700;" id="adModalStepTitle">REWARDED AD</div>
       <div style="font-size:18px;font-weight:800;margin-top:6px;" id="adModalNetworkLabel">Sponsored Video Ad</div>
       <div class="ad-timer-circle" id="adCountdownText">3s</div>
-      <div style="font-size:12px;color:#bbb;" id="adModalSubText">Ad poora dekhein taaki count record ho sake...</div>
+      <div style="font-size:12px;color:#bbb;" id="adModalSubText">Ad poora dekhein taaki reward mil sake...</div>
     </div>
   </div>
 
 <script src="levels.js"></script>
 <script>
   // =========================================================================
-  // OWNER CONFIGURATION (Update these values for live production)
+  // AD CONFIGURATION (Test IDs by default — replace with live AdMob IDs)
   // =========================================================================
-  const OWNER_UPI_ID = "aman.chouhan.owner@okicici"; // <-- Apna real UPI ID yahan dalein
-  const OWNER_PAYEE_NAME = "Aman Chouhan";
-  // Optional Apps Script Web App URL (jo aapke UTR records Google Sheet mein save karega)
-  const PAYMENT_VERIFY_SCRIPT_URL = "";
-  // Optional Native Android Bridge (agar WebView mein native AdMob/Billing bridge inject kiya hai)
   const AD_CONFIG = {
-    adsRequiredForHint: 2,
+    hintAdsRequired: 6,
+    hintRewardAmount: 8,
+    noAdsRequired: 10,
+    noAdsDurationMs: 30 * 60 * 1000, // 30 minutes
     adSecondsEach: 3,
     admobRewardedUnitId: "ca-app-pub-3940256099942544/5224354917",
     admobBannerUnitId: "ca-app-pub-3940256099942544/6300978111",
@@ -635,9 +565,9 @@
   let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
   let completedStages = JSON.parse(localStorage.getItem('oneline_completed') || '[]');
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
-  let adsWatchedForHint = Number(localStorage.getItem('oneline_ads_watched_hint') || 0);
-  let adsRemoved = localStorage.getItem('oneline_ads_removed') === 'true';
-  let usedUtrs = JSON.parse(localStorage.getItem('oneline_used_utrs') || '[]');
+  let hintAdsWatched = Number(localStorage.getItem('oneline_hint_ads_watched') || 0);
+  let noAdsWatched = Number(localStorage.getItem('oneline_noads_watched') || 0);
+  let noAdsUntil = Number(localStorage.getItem('oneline_noads_until') || 0);
   let stagePageIdx = 0;
 
   if (unlockedStageIdx < 0 || unlockedStageIdx >= STAGES.length) unlockedStageIdx = 0;
@@ -654,8 +584,20 @@
   let hintAnimFrame = null;
   let hintAnimStart = 0;
   let toastTimer = null;
-  let pendingOrder = null;
   let adSessionActive = false;
+
+  function isAdsRemovedNow() {
+    return Date.now() < noAdsUntil;
+  }
+
+  function getNoAdsRemainingText() {
+    const msLeft = noAdsUntil - Date.now();
+    if (msLeft <= 0) return "";
+    const totalSecs = Math.ceil(msLeft / 1000);
+    const mins = Math.floor(totalSecs / 60);
+    const secs = totalSecs % 60;
+    return `${mins}m ${String(secs).padStart(2, '0')}s`;
+  }
 
   function showToast(msg) {
     const el = document.getElementById('toastBanner');
@@ -664,7 +606,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.style.display = 'none';
-    }, 1800);
+    }, 2000);
   }
 
   function saveState() {
@@ -672,9 +614,9 @@
     localStorage.setItem('oneline_stage', String(currentStageIdx));
     localStorage.setItem('oneline_completed', JSON.stringify(completedStages));
     localStorage.setItem('oneline_hints', String(hints));
-    localStorage.setItem('oneline_ads_watched_hint', String(adsWatchedForHint));
-    localStorage.setItem('oneline_ads_removed', String(adsRemoved));
-    localStorage.setItem('oneline_used_utrs', JSON.stringify(usedUtrs));
+    localStorage.setItem('oneline_hint_ads_watched', String(hintAdsWatched));
+    localStorage.setItem('oneline_noads_watched', String(noAdsWatched));
+    localStorage.setItem('oneline_noads_until', String(noAdsUntil));
   }
 
   function showScreen(screenId) {
@@ -683,14 +625,32 @@
   }
 
   function updateUI() {
+    const adsOff = isAdsRemovedNow();
+    const remText = getNoAdsRemainingText();
+
     document.getElementById('levelDisplay').innerText = `Stage ${currentStageIdx + 1} / ${TOTAL_STAGES} ▾`;
     document.getElementById('hintDisplay').innerText = `💡 ${hints}`;
     document.getElementById('homeStageStat').innerText = `Current: Stage ${currentStageIdx + 1}`;
     document.getElementById('homeHintStat').innerText = `💡 Hints: ${hints}`;
-    document.getElementById('homeAdProgressStat').innerText = `🎬 Ad: ${adsWatchedForHint} / ${AD_CONFIG.adsRequiredForHint}`;
-    document.getElementById('shopAdStatus').innerText = `Progress: ${adsWatchedForHint} / ${AD_CONFIG.adsRequiredForHint} ads watched`;
-    document.getElementById('watch2AdsBtn').innerText = `Watch (${adsWatchedForHint}/${AD_CONFIG.adsRequiredForHint})`;
-    document.getElementById('adBanner').style.display = adsRemoved ? 'none' : 'flex';
+    document.getElementById('homeAdHintStat').innerText = `🎬 Hint Ads: ${hintAdsWatched}/${AD_CONFIG.hintAdsRequired}`;
+    document.getElementById('homeNoAdsStat').innerText = adsOff ? `🚫 Ad-Free: ${remText}` : `🚫 Ads: ON`;
+
+    document.getElementById('shopHintAdStatus').innerText = `Progress: ${hintAdsWatched} / ${AD_CONFIG.hintAdsRequired} ads watched`;
+    document.getElementById('watchHintAdsBtn').innerText = `Watch (${hintAdsWatched}/${AD_CONFIG.hintAdsRequired})`;
+
+    const noAdsBtn = document.getElementById('watchNoAdsBtn');
+    const noAdsStatus = document.getElementById('shopNoAdsStatus');
+    if (adsOff) {
+      noAdsStatus.innerText = `Active! ${remText} baki hai`;
+      noAdsBtn.innerText = `Active`;
+      noAdsBtn.disabled = true;
+    } else {
+      noAdsStatus.innerText = `Progress: ${noAdsWatched} / ${AD_CONFIG.noAdsRequired} ads watched`;
+      noAdsBtn.innerText = `Watch (${noAdsWatched}/${AD_CONFIG.noAdsRequired})`;
+      noAdsBtn.disabled = false;
+    }
+
+    document.getElementById('adBanner').style.display = adsOff ? 'none' : 'flex';
   }
 
   function startPlay() {
@@ -1096,17 +1056,16 @@
       showHint = true;
       startHintAnimation();
     } else {
-      showToast("Hints khatam! 2 Ads dekhein ya Shop se lein");
+      showToast("Hints khatam! 6 Ads dekh kar +8 Hints lein");
       openShop();
     }
   }
 
   // =========================================================================
-  // 2 ADS = 1 HINT REWARDED AD SYSTEM
+  // REWARDED AD PLAYER (Native Android AdMob Bridge + Fallback Simulator)
   // =========================================================================
-  function playSingleRewardedAd(adIndex, totalAds) {
+  function playSingleRewardedAd(label, adIndex, totalAds) {
     return new Promise((resolve) => {
-      // If a native Android WebView bridge exposes showRewardedAd(unitId, callbackName)
       if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === 'function') {
         const cbName = `_onRewardAdDone_${Date.now()}_${adIndex}`;
         window[cbName] = (earned) => {
@@ -1124,8 +1083,8 @@
       const subEl = document.getElementById('adModalSubText');
 
       let remaining = AD_CONFIG.adSecondsEach;
-      stepEl.innerText = `REWARDED AD ${adIndex} OF ${totalAds}`;
-      netEl.innerText = adIndex === 1 ? "Fuku Studio Partner Ad #1" : "Fuku Studio Partner Ad #2";
+      stepEl.innerText = `${label} (${adIndex} OF ${totalAds})`;
+      netEl.innerText = `Sponsored Video Ad #${adIndex}`;
       countEl.innerText = `${remaining}s`;
       subEl.innerText = "Ad chal raha hai... reward ke liye poora dekhein";
       modal.style.display = 'flex';
@@ -1143,141 +1102,111 @@
     });
   }
 
-  async function startWatch2AdsFlow() {
+  // 1) 6 ADS = 8 HINTS
+  async function startHintAdsFlow() {
     if (adSessionActive) return;
     adSessionActive = true;
     closeShop();
 
     try {
-      while (adsWatchedForHint < AD_CONFIG.adsRequiredForHint) {
-        const currentAdNum = adsWatchedForHint + 1;
-        const ok = await playSingleRewardedAd(currentAdNum, AD_CONFIG.adsRequiredForHint);
-        if (!ok) {
-          showToast("Ad incomplete! Reward nahi mila.");
-          break;
-        }
-        adsWatchedForHint++;
-        saveState();
-        updateUI();
-
-        if (adsWatchedForHint < AD_CONFIG.adsRequiredForHint) {
-          showToast(`🎬 Ad 1/2 complete! Ab Ad 2/2 chal raha hai...`);
-          await new Promise(r => setTimeout(r, 500));
-        }
+      const ok = await playSingleRewardedAd("HINT REWARD AD", hintAdsWatched + 1, AD_CONFIG.hintAdsRequired);
+      if (!ok) {
+        showToast("Ad incomplete! Count nahi hua.");
+        return;
       }
-
-      if (adsWatchedForHint >= AD_CONFIG.adsRequiredForHint) {
-        adsWatchedForHint = 0;
-        hints += 1;
+      hintAdsWatched++;
+      if (hintAdsWatched >= AD_CONFIG.hintAdsRequired) {
+        hintAdsWatched = 0;
+        hints += AD_CONFIG.hintRewardAmount;
         saveState();
         updateUI();
-        showToast("🎉 2 Ads complete! +1 Hint unlocked!");
+        showToast(`🎉 6 Ads complete! +${AD_CONFIG.hintRewardAmount} Hints mile!`);
+      } else {
+        saveState();
+        updateUI();
+        showToast(`🎬 Hint Ad ${hintAdsWatched}/${AD_CONFIG.hintAdsRequired} complete!`);
       }
     } finally {
       adSessionActive = false;
     }
   }
 
-  // =========================================================================
-  // DIRECT OWNER PAYMENT & VERIFICATION SYSTEM
-  // =========================================================================
-  function openPaymentModal(sku, title, amount) {
-    pendingOrder = { sku, title, amount };
-    document.getElementById('payItemTitle').innerText = title;
-    document.getElementById('payItemAmount').innerText = `₹${amount}`;
-    document.getElementById('ownerUpiText').innerText = OWNER_UPI_ID;
-    document.getElementById('utrInput').value = "";
-    const upiUrl = `upi://pay?pa=${encodeURIComponent(OWNER_UPI_ID)}&pn=${encodeURIComponent(OWNER_PAYEE_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(title)}`;
-    document.getElementById('upiIntentLink').href = upiUrl;
+  // 2) 10 ADS = 30 MINUTES REMOVE ADS
+  async function startNoAdsFlow() {
+    if (adSessionActive) return;
+    if (isAdsRemovedNow()) {
+      showToast(`Ad-Free pehle se active hai (${getNoAdsRemainingText()})`);
+      return;
+    }
+    adSessionActive = true;
     closeShop();
-    document.getElementById('paymentModal').style.display = 'flex';
-  }
-
-  function closePaymentModal() {
-    pendingOrder = null;
-    document.getElementById('paymentModal').style.display = 'none';
-  }
-
-  function copyOwnerUpi() {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(OWNER_UPI_ID).then(() => {
-        showToast("📋 Owner UPI ID copied!");
-      }).catch(() => {
-        showToast(`UPI ID: ${OWNER_UPI_ID}`);
-      });
-    } else {
-      showToast(`UPI ID: ${OWNER_UPI_ID}`);
-    }
-  }
-
-  function grantPurchasedItem(sku) {
-    if (sku === 'hints10') {
-      hints += 10;
-      showToast("💡 Payment verified! +10 Hints added");
-    } else if (sku === 'noads') {
-      adsRemoved = true;
-      showToast("🚫 Payment verified! All Ads Removed");
-    }
-    saveState();
-    updateUI();
-  }
-
-  async function submitUtrPayment() {
-    if (!pendingOrder) return;
-    const utr = document.getElementById('utrInput').value.trim();
-    if (!/^[A-Za-z0-9]{8,22}$/.test(utr)) {
-      showToast("Sahi UTR / Transaction ID daalein (8-22 chars)");
-      return;
-    }
-    const normalizedUtr = utr.toUpperCase();
-    if (usedUtrs.includes(normalizedUtr)) {
-      showToast("Ye UTR already use ho chuka hai!");
-      return;
-    }
-
-    const btn = document.getElementById('verifyPayBtn');
-    btn.disabled = true;
-    btn.innerText = "Verifying...";
 
     try {
-      if (PAYMENT_VERIFY_SCRIPT_URL) {
-        const res = await fetch(PAYMENT_VERIFY_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "verify_order",
-            utr: normalizedUtr,
-            sku: pendingOrder.sku,
-            item: pendingOrder.title,
-            amount: pendingOrder.amount,
-            upiTo: OWNER_UPI_ID,
-            timestamp: new Date().toISOString()
-          })
-        });
-        const data = await res.json();
-        if (!data || data.ok !== true) {
-          showToast(data && data.message ? data.message : "UTR verify nahi ho paya");
-          return;
-        }
+      const ok = await playSingleRewardedAd("AD-FREE REWARD AD", noAdsWatched + 1, AD_CONFIG.noAdsRequired);
+      if (!ok) {
+        showToast("Ad incomplete! Count nahi hua.");
+        return;
       }
-
-      usedUtrs.push(normalizedUtr);
-      const skuToGrant = pendingOrder.sku;
-      closePaymentModal();
-      grantPurchasedItem(skuToGrant);
-    } catch (err) {
-      showToast("Network error! Dobara try karein");
+      noAdsWatched++;
+      if (noAdsWatched >= AD_CONFIG.noAdsRequired) {
+        noAdsWatched = 0;
+        noAdsUntil = Date.now() + AD_CONFIG.noAdsDurationMs;
+        saveState();
+        updateUI();
+        showToast("🎉 10 Ads complete! 30 min ke liye Ads OFF!");
+      } else {
+        saveState();
+        updateUI();
+        showToast(`🚫 Ad-Free progress: ${noAdsWatched}/${AD_CONFIG.noAdsRequired} ads`);
+      }
     } finally {
-      btn.disabled = false;
-      btn.innerText = "✅ Verify Payment & Unlock";
+      adSessionActive = false;
     }
+  }
+
+  // 3) SKIP CURRENT STAGE (1 AD)
+  async function skipStageWithAd() {
+    if (adSessionActive || isStageWon) return;
+    if (currentStageIdx >= STAGES.length - 1) {
+      showToast("Ye aakhiri stage hai!");
+      return;
+    }
+    adSessionActive = true;
+
+    try {
+      const ok = await playSingleRewardedAd("SKIP STAGE AD", 1, 1);
+      if (!ok) {
+        showToast("Ad incomplete! Stage skip nahi hui.");
+        return;
+      }
+      const nextIdx = currentStageIdx + 1;
+      if (!completedStages.includes(currentStageIdx)) {
+        completedStages.push(currentStageIdx);
+      }
+      if (nextIdx > unlockedStageIdx) {
+        unlockedStageIdx = nextIdx;
+      }
+      saveState();
+      showToast(`⏭ Stage ${currentStageIdx + 1} skipped! Next stage ready.`);
+      loadStage(nextIdx);
+    } finally {
+      adSessionActive = false;
+    }
+  }
+
+  function skipStageFromModal() {
+    closeShop();
+    showScreen('gameScreen');
+    skipStageWithAd();
   }
 
   function openShop() {
     updateUI();
     document.getElementById('shopModal').style.display = 'flex';
   }
-  function closeShop() { document.getElementById('shopModal').style.display = 'none'; }
+  function closeShop() {
+    document.getElementById('shopModal').style.display = 'none';
+  }
 
   canvas.addEventListener('touchstart', handleStart, { passive: false });
   canvas.addEventListener('touchmove', handleMove, { passive: false });
@@ -1286,6 +1215,11 @@
   canvas.addEventListener('mousedown', handleStart);
   canvas.addEventListener('mousemove', handleMove);
   canvas.addEventListener('mouseup', handleEnd);
+
+  // Update UI every second so 30-minute ad-free countdown stays live
+  setInterval(() => {
+    updateUI();
+  }, 1000);
 
   updateUI();
   setTimeout(() => {
