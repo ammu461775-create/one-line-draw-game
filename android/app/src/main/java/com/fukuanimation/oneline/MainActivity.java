@@ -34,8 +34,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean bannerHiddenByNoAds = false;
 
     // One Line Draw AdMob Unit IDs
-    private static final String REWARDED_AD_UNIT_ID = "ca-app-pub-5840965852693336/9150091384";[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)
-    private static final String BANNER_AD_UNIT_ID = "ca-app-pub-5840965852693336/3638744405";[span_3](start_span)[span_3](end_span)
+    private static final String REWARDED_AD_UNIT_ID = "ca-app-pub-5840965852693336/9150091384";
+    private static final String BANNER_AD_UNIT_ID = "ca-app-pub-5840965852693336/3638744405";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
