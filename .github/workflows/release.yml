@@ -58,14 +58,11 @@ jobs:
 
       - name: Build release APK
         run: |
+          cd android
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
             ./gradlew assembleRelease
-          elif [ -f "android/gradlew" ]; then
-            chmod +x android/gradlew
-            (cd android && ./gradlew assembleRelease)
           else
-            echo "gradlew not found; trying system gradle..."
             gradle assembleRelease
           fi
 
@@ -76,7 +73,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || env.TEMP_KEY_PASS }}
         run: |
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
-          UNSIGNED_APK=$(find . -path "*outputs/apk/release/*" -name "*.apk" ! -name "*-aligned.apk" ! -name "*-signed.apk" | head -n 1)
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" ! -name "*-aligned.apk" ! -name "*-signed.apk" | head -n 1)
 
           if [ -z "$UNSIGNED_APK" ]; then
             echo "Release APK not found!"
