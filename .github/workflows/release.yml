@@ -27,9 +27,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK & Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Prepare keystore
         env:
           SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
@@ -61,9 +58,9 @@ jobs:
           cd android
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew assembleRelease
+            ./gradlew assembleRelease --no-daemon --stacktrace
           else
-            gradle assembleRelease
+            gradle assembleRelease --no-daemon --stacktrace
           fi
 
       - name: Sign and align release APK
