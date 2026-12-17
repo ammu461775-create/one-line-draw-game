@@ -326,6 +326,10 @@
     font-size: 13px;
     text-align: left;
   }
+  .shop-item.featured-two-ads {
+    background: linear-gradient(90deg, #22303c 0%, #2b263d 100%);
+    border: 1px solid #00e5ff;
+  }
   .item-sub {
     font-size: 11px;
     color: #bbb;
@@ -340,6 +344,10 @@
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+  }
+  .buy-btn.two-ads-btn {
+    background: linear-gradient(45deg, #00e5ff, #00e676);
+    color: #000;
   }
   .buy-btn:disabled {
     background: #16a34a;
@@ -512,6 +520,17 @@
   <div id="shopModal" class="modal-overlay">
     <div class="modal-box">
       <h2>🎁 Free Ad Rewards</h2>
+
+      <!-- 1 Hit Watch 2 Ads Option (Top / Open Slot) -->
+      <div class="shop-item featured-two-ads">
+        <div>
+          <div>⚡ Watch 2 Ads (1 Hit) → +3 Hints</div>
+          <div class="item-sub">Ek hi tap mein 2 rewarded ads dekhein</div>
+        </div>
+        <button class="buy-btn two-ads-btn" id="watchTwoAdsBtn" onclick="startTwoAdsFlow()">Watch 2 Ads</button>
+      </div>
+
+      <!-- Existing 2 Options Shifted Down -->
       <div class="shop-item">
         <div>
           <div>💡 Watch 6 Ads → +8 Hints</div>
@@ -519,6 +538,7 @@
         </div>
         <button class="buy-btn" id="watchHintAdsBtn" onclick="startHintAdsFlow()">Watch (0/6)</button>
       </div>
+
       <div class="shop-item">
         <div>
           <div>🚫 Watch 10 Ads → 30m No Ads</div>
@@ -526,13 +546,7 @@
         </div>
         <button class="buy-btn" id="watchNoAdsBtn" onclick="startNoAdsFlow()">Watch (0/10)</button>
       </div>
-      <div class="shop-item">
-        <div>
-          <div>⏭ Skip Current Stage</div>
-          <div class="item-sub">1 Rewarded Ad dekh kar next stage par jaayein</div>
-        </div>
-        <button class="buy-btn" onclick="skipStageFromModal()">Watch (1 Ad)</button>
-      </div>
+
       <br>
       <button class="ctrl-btn reset-btn" onclick="closeShop()">Close</button>
     </div>
@@ -554,6 +568,8 @@
   // AD CONFIGURATION (Live One Line Draw AdMob Unit IDs)
   // =========================================================================
   const AD_CONFIG = {
+    twoAdsBatchCount: 2,
+    twoAdsHintReward: 3,
     hintAdsRequired: 6,
     hintRewardAmount: 8,
     noAdsRequired: 10,
@@ -1077,7 +1093,7 @@
       showHint = true;
       startHintAnimation();
     } else {
-      showToast("Hints khatam! 6 Ads dekh kar +8 Hints lein");
+      showToast("Hints khatam! Ads dekh kar Hints lein");
       openShop();
     }
   }
@@ -1121,6 +1137,29 @@
         }
       }, 1000);
     });
+  }
+
+  // 0) 1 HIT WATCH 2 ADS = +3 HINTS
+  async function startTwoAdsFlow() {
+    if (adSessionActive) return;
+    adSessionActive = true;
+    closeShop();
+
+    try {
+      for (let i = 1; i <= AD_CONFIG.twoAdsBatchCount; i++) {
+        const ok = await playSingleRewardedAd("2 ADS PACK", i, AD_CONFIG.twoAdsBatchCount);
+        if (!ok) {
+          showToast(`Ad ${i}/${AD_CONFIG.twoAdsBatchCount} incomplete raha. Reward cancel.`);
+          return;
+        }
+      }
+      hints += AD_CONFIG.twoAdsHintReward;
+      saveState();
+      updateUI();
+      showToast(`⚡ 2 Ads complete! +${AD_CONFIG.twoAdsHintReward} Hints mile!`);
+    } finally {
+      adSessionActive = false;
+    }
   }
 
   // 1) 6 ADS = 8 HINTS
@@ -1185,7 +1224,7 @@
     }
   }
 
-  // 3) SKIP CURRENT STAGE (1 AD)
+  // Skip Stage helper (used by game screen control button if needed)
   async function skipStageWithAd() {
     if (adSessionActive || isStageWon) return;
     if (currentStageIdx >= STAGES.length - 1) {
@@ -1213,12 +1252,6 @@
     } finally {
       adSessionActive = false;
     }
-  }
-
-  function skipStageFromModal() {
-    closeShop();
-    showScreen('gameScreen');
-    skipStageWithAd();
   }
 
   function openShop() {
