@@ -529,7 +529,7 @@
     </div>
   </div>
 
-  <!-- Rewarded Ad Modal (AdMob / Native Bridge / Fallback Simulator) -->
+  <!-- Rewarded Ad Modal (Native Bridge Status / Browser Simulator) -->
   <div id="adSimModal" class="modal-overlay">
     <div class="ad-sim-box">
       <div style="font-size:12px;color:#00e5ff;font-weight:700;" id="adModalStepTitle">REWARDED AD</div>
@@ -542,7 +542,7 @@
 <script src="levels.js"></script>
 <script>
   // =========================================================================
-  // AD CONFIGURATION (Test IDs by default — replace with live AdMob IDs)
+  // AD CONFIGURATION (Live One Line Draw Rewarded Ad Unit ID)
   // =========================================================================
   const AD_CONFIG = {
     hintAdsRequired: 6,
@@ -550,9 +550,7 @@
     noAdsRequired: 10,
     noAdsDurationMs: 30 * 60 * 1000, // 30 minutes
     adSecondsEach: 3,
-    admobRewardedUnitId: "ca-app-pub-3940256099942544/5224354917",
-    admobBannerUnitId: "ca-app-pub-3940256099942544/6300978111",
-    admobInterstitialUnitId: "ca-app-pub-3940256099942544/1033173712"
+    admobRewardedUnitId: "ca-app-pub-5840965852693336/9150091384"
   };
   // =========================================================================
 
@@ -606,7 +604,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.style.display = 'none';
-    }, 2000);
+    }, 2200);
   }
 
   function saveState() {
@@ -1111,7 +1109,7 @@
     try {
       const ok = await playSingleRewardedAd("HINT REWARD AD", hintAdsWatched + 1, AD_CONFIG.hintAdsRequired);
       if (!ok) {
-        showToast("Ad incomplete! Count nahi hua.");
+        showToast("Ad abhi ready nahi tha ya incomplete raha.");
         return;
       }
       hintAdsWatched++;
@@ -1144,7 +1142,7 @@
     try {
       const ok = await playSingleRewardedAd("AD-FREE REWARD AD", noAdsWatched + 1, AD_CONFIG.noAdsRequired);
       if (!ok) {
-        showToast("Ad incomplete! Count nahi hua.");
+        showToast("Ad abhi ready nahi tha ya incomplete raha.");
         return;
       }
       noAdsWatched++;
@@ -1176,7 +1174,7 @@
     try {
       const ok = await playSingleRewardedAd("SKIP STAGE AD", 1, 1);
       if (!ok) {
-        showToast("Ad incomplete! Stage skip nahi hui.");
+        showToast("Ad abhi ready nahi tha ya incomplete raha.");
         return;
       }
       const nextIdx = currentStageIdx + 1;
