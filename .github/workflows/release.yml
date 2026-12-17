@@ -16,9 +16,6 @@ permissions:
 jobs:
   build-signed-apk:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: android
 
     steps:
       - name: Checkout code
@@ -40,15 +37,16 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          mkdir -p keystore
           if [ -n "$SIGNING_KEY_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$SIGNING_KEY_BASE64" | base64 -d > app/release-key.jks
+            echo "$SIGNING_KEY_BASE64" | base64 -d > keystore/release-key.jks
           else
             echo "No signing secrets found; generating temporary build keystore..."
             KS_PASS="${KEYSTORE_PASSWORD:-android123}"
             ALIAS_NAME="${KEY_ALIAS:-onelinekey}"
             KEY_PASS="${KEY_PASSWORD:-android123}"
             keytool -genkeypair -v \
-              -keystore app/release-key.jks \
+              -keystore keystore/release-key.jks \
               -storepass "$KS_PASS" \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -alias "$ALIAS_NAME" -keypass "$KEY_PASS" \
@@ -59,7 +57,17 @@ jobs:
           fi
 
       - name: Build release APK
-        run: ./gradlew assembleRelease
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleRelease
+          elif [ -f "android/gradlew" ]; then
+            chmod +x android/gradlew
+            (cd android && ./gradlew assembleRelease)
+          else
+            echo "gradlew not found; trying system gradle..."
+            gradle assembleRelease
+          fi
 
       - name: Sign and align release APK
         env:
@@ -68,13 +76,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || env.TEMP_KEY_PASS }}
         run: |
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
-          UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*-unsigned.apk" | head -n 1)
-          ALIGNED_APK="app/build/outputs/apk/release/OneLineDraw-aligned.apk"
-          SIGNED_APK="app/build/outputs/apk/release/OneLineDraw-signed.apk"
+          UNSIGNED_APK=$(find . -path "*outputs/apk/release/*" -name "*.apk" ! -name "*-aligned.apk" ! -name "*-signed.apk" | head -n 1)
+
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "Release APK not found!"
+            exit 1
+          fi
+
+          ALIGNED_APK="OneLineDraw-aligned.apk"
+          SIGNED_APK="OneLineDraw-signed.apk"
 
           "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS/apksigner" sign \
-            --ks app/release-key.jks \
+            --ks keystore/release-key.jks \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
@@ -86,4 +100,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name || inputs.tag_name }}
-          files: android/app/build/outputs/apk/release/OneLineDraw-signed.apk
+          files: OneLineDraw-signed.apk
