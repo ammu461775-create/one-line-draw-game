@@ -60,7 +60,9 @@ jobs:
             chmod +x ./gradlew
             ./gradlew assembleRelease --no-daemon --stacktrace
           else
-            gradle assembleRelease --no-daemon --stacktrace
+            curl -fsSL https://services.gradle.org/distributions/gradle-8.6-bin.zip -o gradle-8.6.zip
+            unzip -q gradle-8.6.zip
+            ./gradle-8.6/bin/gradle assembleRelease --no-daemon --stacktrace
           fi
 
       - name: Sign and align release APK
