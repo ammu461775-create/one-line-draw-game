@@ -25,6 +25,12 @@
   .screen.active {
     display: flex;
   }
+  body.has-native-banner #gameScreen {
+    padding-bottom: 54px;
+  }
+  body.has-native-banner.ads-removed #gameScreen {
+    padding-bottom: 0;
+  }
 
   /* Toast Banner */
   #toastBanner {
@@ -215,6 +221,9 @@
     gap: 8px;
     font-size: 11px;
     border-top: 1px solid #333;
+  }
+  body.has-native-banner .ad-banner {
+    display: none !important;
   }
   .ad-tag {
     background: #ffb300;
@@ -542,7 +551,7 @@
 <script src="levels.js"></script>
 <script>
   // =========================================================================
-  // AD CONFIGURATION (Live One Line Draw Rewarded Ad Unit ID)
+  // AD CONFIGURATION (Live One Line Draw AdMob Unit IDs)
   // =========================================================================
   const AD_CONFIG = {
     hintAdsRequired: 6,
@@ -550,7 +559,8 @@
     noAdsRequired: 10,
     noAdsDurationMs: 30 * 60 * 1000, // 30 minutes
     adSecondsEach: 3,
-    admobRewardedUnitId: "ca-app-pub-5840965852693336/9150091384"
+    admobRewardedUnitId: "ca-app-pub-5840965852693336/9150091384",
+    admobBannerUnitId: "ca-app-pub-5840965852693336/3638744405"
   };
   // =========================================================================
 
@@ -595,6 +605,18 @@
     const mins = Math.floor(totalSecs / 60);
     const secs = totalSecs % 60;
     return `${mins}m ${String(secs).padStart(2, '0')}s`;
+  }
+
+  function syncNativeBannerState(adsOff) {
+    const hasNativeBridge = Boolean(window.AndroidAds);
+    document.body.classList.toggle('has-native-banner', hasNativeBridge);
+    document.body.classList.toggle('ads-removed', adsOff);
+
+    if (hasNativeBridge && typeof window.AndroidAds.setBannerHidden === 'function') {
+      try {
+        window.AndroidAds.setBannerHidden(Boolean(adsOff));
+      } catch (_) {}
+    }
   }
 
   function showToast(msg) {
@@ -649,6 +671,7 @@
     }
 
     document.getElementById('adBanner').style.display = adsOff ? 'none' : 'flex';
+    syncNativeBannerState(adsOff);
   }
 
   function startPlay() {
