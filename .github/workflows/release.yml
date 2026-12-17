@@ -35,10 +35,21 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p keystore
+          rm -f keystore/release-key.jks
+
+          USED_SECRET_KS=false
           if [ -n "$SIGNING_KEY_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$SIGNING_KEY_BASE64" | base64 -d > keystore/release-key.jks
-          else
-            echo "No signing secrets found; generating temporary build keystore..."
+            printf '%s' "$SIGNING_KEY_BASE64" | tr -d '[:space:]' | base64 -d > keystore/release-key.jks || true
+            if [ -s keystore/release-key.jks ] && keytool -list -keystore keystore/release-key.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "Valid signing keystore loaded from GitHub Secrets."
+              USED_SECRET_KS=true
+            else
+              echo "Warning: SIGNING_KEY_BASE64 or password did not produce a valid keystore; falling back to temporary keystore."
+              rm -f keystore/release-key.jks
+            fi
+          fi
+
+          if [ "$USED_SECRET_KS" = "false" ]; then
             KS_PASS="${KEYSTORE_PASSWORD:-android123}"
             ALIAS_NAME="${KEY_ALIAS:-onelinekey}"
             KEY_PASS="${KEY_PASSWORD:-android123}"
