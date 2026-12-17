@@ -64,6 +64,16 @@ jobs:
             echo "TEMP_KEY_PASS=$KEY_PASS" >> $GITHUB_ENV
           fi
 
+      - name: Copy web game assets into Android assets
+        run: |
+          ASSETS_DIR="android/app/src/main/assets"
+          mkdir -p "$ASSETS_DIR"
+          [ -f "index.html" ] && cp -f index.html "$ASSETS_DIR/"
+          [ -f "levels.js" ] && cp -f levels.js "$ASSETS_DIR/"
+          [ -d "css" ] && cp -rf css "$ASSETS_DIR/"
+          [ -d "js" ] && cp -rf js "$ASSETS_DIR/"
+          ls -la "$ASSETS_DIR"
+
       - name: Build release APK
         run: |
           cd android
