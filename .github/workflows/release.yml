@@ -1,0 +1,122 @@
+name: Build Signed Release APK
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-signed-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare keystore
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p keystore
+          rm -f keystore/release-key.jks
+
+          USED_SECRET_KS=false
+          if [ -n "$SIGNING_KEY_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$SIGNING_KEY_BASE64" | tr -d '[:space:]' | base64 -d > keystore/release-key.jks || true
+            if [ -s keystore/release-key.jks ] && keytool -list -keystore keystore/release-key.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "Valid signing keystore loaded from GitHub Secrets."
+              USED_SECRET_KS=true
+            else
+              echo "Warning: SIGNING_KEY_BASE64 or password did not produce a valid keystore; falling back to temporary keystore."
+              rm -f keystore/release-key.jks
+            fi
+          fi
+
+          if [ "$USED_SECRET_KS" = "false" ]; then
+            KS_PASS="${KEYSTORE_PASSWORD:-android123}"
+            ALIAS_NAME="${KEY_ALIAS:-onelinekey}"
+            KEY_PASS="${KEY_PASSWORD:-android123}"
+            keytool -genkeypair -v \
+              -keystore keystore/release-key.jks \
+              -storepass "$KS_PASS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias "$ALIAS_NAME" -keypass "$KEY_PASS" \
+              -dname "CN=Fuku Animation Studio, OU=Mobile, O=OneLineDraw, L=India, S=MP, C=IN"
+            echo "TEMP_KS_PASS=$KS_PASS" >> $GITHUB_ENV
+            echo "TEMP_ALIAS=$ALIAS_NAME" >> $GITHUB_ENV
+            echo "TEMP_KEY_PASS=$KEY_PASS" >> $GITHUB_ENV
+          fi
+
+      - name: Build release APK
+        run: |
+          cd android
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          else
+            curl -fsSL https://services.gradle.org/distributions/gradle-8.6-bin.zip -o gradle-8.6.zip
+            unzip -q gradle-8.6.zip
+            ./gradle-8.6/bin/gradle assembleRelease --no-daemon --stacktrace
+          fi
+
+      - name: Sign and align release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || env.TEMP_KS_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || env.TEMP_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || env.TEMP_KEY_PASS }}
+        run: |
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" ! -name "*-aligned.apk" ! -name "*-signed.apk" | head -n 1)
+
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "Release APK not found!"
+            exit 1
+          fi
+
+          ALIGNED_APK="OneLineDraw-aligned.apk"
+          SIGNED_APK="OneLineDraw-signed.apk"
+
+          "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks keystore/release-key.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" verify "$SIGNED_APK"
+
+      - name: Resolve release tag
+        id: resolve_tag
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [ -z "$TAG" ]; then
+            TAG="${{ inputs.tag_name }}"
+          fi
+          if [ -z "$TAG" ] || [[ "$TAG" == refs/* ]]; then
+            TAG="v1.0.0"
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Upload signed APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.resolve_tag.outputs.tag }}
+          files: OneLineDraw-signed.apk
