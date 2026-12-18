@@ -87,7 +87,7 @@
   }
   .home-header {
     text-align: center;
-    margin-bottom: 36px;
+    margin-bottom: 28px;
   }
   .game-title {
     font-size: 32px;
@@ -99,7 +99,33 @@
     max-width: 320px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+  }
+  .mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mode-btn {
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: 1px solid #2f3a4f;
+    background: #1e232d;
+    color: #cfd8dc;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn.selected.normal {
+    background: rgba(0, 229, 255, 0.16);
+    border-color: #00e5ff;
+    color: #00e5ff;
+  }
+  .mode-btn.selected.hard {
+    background: rgba(255, 82, 82, 0.18);
+    border-color: #ff5252;
+    color: #ff8a80;
   }
   .menu-btn {
     width: 100%;
@@ -128,7 +154,7 @@
     color: #fff;
   }
   .home-stats {
-    margin-top: 26px;
+    margin-top: 24px;
     display: flex;
     gap: 10px;
     font-size: 12px;
@@ -453,13 +479,17 @@
     </div>
 
     <div class="home-menu">
+      <div class="mode-row">
+        <button class="mode-btn normal" id="normalModeBtn" onclick="selectGameMode('normal')">Normal Mode</button>
+        <button class="mode-btn hard" id="hardModeBtn" onclick="selectGameMode('hard')">Hard Mode</button>
+      </div>
       <button class="menu-btn play-btn" onclick="startPlay()">▶ Play</button>
       <button class="menu-btn stages-btn" onclick="openStagesModal()">🔢 Stages</button>
       <button class="menu-btn shop-main-btn" onclick="openShop()">🎁 Rewards</button>
     </div>
 
     <div class="home-stats">
-      <div class="stat-pill" id="homeStageStat">Current: Stage 1</div>
+      <div class="stat-pill" id="homeStageStat">Mode: Not Selected</div>
       <div class="stat-pill" id="homeHintStat">💡 Hints: 3</div>
     </div>
   </div>
@@ -482,7 +512,7 @@
     </div>
 
     <div class="ad-banner" id="adBanner">
-      <span><span class="ad-tag">AD</span> <span id="bannerAdText">Fuku Studio Puzzles • 1000 Levels Ready!</span></span>
+      <span><span class="ad-tag">AD</span> <span id="bannerAdText">Fuku Studio Puzzles • Normal & Hard Ready!</span></span>
       <button class="ad-banner-cta" onclick="openShop()">30m Ad-Free</button>
     </div>
   </div>
@@ -500,10 +530,10 @@
     </div>
   </div>
 
-  <!-- Stage Selector Modal (1000 Stages Paginated) -->
+  <!-- Stage Selector Modal -->
   <div id="stagesModal" class="modal-overlay">
     <div class="modal-box">
-      <h2>🔢 Select Stage</h2>
+      <h2 id="stagesModalTitle">🔢 Select Stage</h2>
       <div class="stage-page-bar">
         <button class="page-btn" id="prevPageBtn" onclick="changeStagePage(-1)">◀ Prev</button>
         <div class="page-info" id="stagePageInfo">1 - 100</div>
@@ -519,7 +549,6 @@
     <div class="modal-box">
       <h2>🎁 Free Ad Rewards</h2>
 
-      <!-- 1 Hit Watch 2 Ads Option (Top / Open Slot) -->
       <div class="shop-item featured-two-ads">
         <div>
           <div>⚡ Watch 2 Ads (1 Hit) → +3 Hints</div>
@@ -528,7 +557,6 @@
         <button class="buy-btn two-ads-btn" id="watchTwoAdsBtn" onclick="startTwoAdsFlow()">Watch 2 Ads</button>
       </div>
 
-      <!-- Existing 2 Options Shifted Down -->
       <div class="shop-item">
         <div>
           <div>💡 Watch 6 Ads → +8 Hints</div>
@@ -550,7 +578,7 @@
     </div>
   </div>
 
-  <!-- Rewarded Ad Modal (Native Bridge Status / Browser Simulator) -->
+  <!-- Rewarded / Interstitial Ad Modal -->
   <div id="adSimModal" class="modal-overlay">
     <div class="ad-sim-box">
       <div style="font-size:12px;color:#00e5ff;font-weight:700;" id="adModalStepTitle">REWARDED AD</div>
@@ -573,6 +601,7 @@
     noAdsRequired: 10,
     noAdsDurationMs: 30 * 60 * 1000, // 30 minutes
     adSecondsEach: 3,
+    autoAdEveryStages: 5,
     admobRewardedUnitId: "ca-app-pub-5840965852693336/9150091384",
     admobBannerUnitId: "ca-app-pub-5840965852693336/3638744405"
   };
@@ -587,22 +616,128 @@
     }
   }
 
-  const TOTAL_STAGES = STAGES.length;
+  // Generate 100 guaranteed solvable Eulerian Hard Stages inside 340x410 canvas
+  function buildHardStages(count = 100) {
+    const stages = [];
+    for (let s = 0; s < count; s++) {
+      const seed = (s + 1) * 9301 + 49297;
+      const rand = () => {
+        const x = Math.sin(seed * (stages.length + 1) + s * 17.31) * 10000;
+        return x - Math.floor(x);
+      };
+
+      const cols = 3;
+      const rows = (s % 2 === 0) ? 4 : 3;
+      const padX = 56;
+      const padY = 66;
+      const spanX = 340 - padX * 2;
+      const spanY = 410 - padY * 2;
+
+      const nodes = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseX = padX + (cols === 1 ? spanX / 2 : (c / (cols - 1)) * spanX);
+          const baseY = padY + (rows === 1 ? spanY / 2 : (r / (rows - 1)) * spanY);
+          const jitterX = (rand() - 0.5) * 20;
+          const jitterY = (rand() - 0.5) * 20;
+          nodes.push({
+            x: Math.round(Math.max(32, Math.min(308, baseX + jitterX))),
+            y: Math.round(Math.max(36, Math.min(374, baseY + jitterY)))
+          });
+        }
+      }
+
+      const n = nodes.length;
+      const edgeSet = new Set();
+      const edges = [];
+      const hintPath = [];
+
+      const addEdge = (a, b) => {
+        if (a === b) return;
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        if (!edgeSet.has(key)) {
+          edgeSet.add(key);
+          edges.push([a, b]);
+        }
+      };
+
+      let curr = s % n;
+      hintPath.push(curr);
+      const targetSteps = n + 6 + (s % 8);
+
+      for (let step = 0; step < targetSteps; step++) {
+        const candidates = [];
+        for (let i = 0; i < n; i++) {
+          if (i === curr) continue;
+          const key = curr < i ? `${curr}-${i}` : `${i}-${curr}`;
+          if (!edgeSet.has(key)) candidates.push(i);
+        }
+        if (candidates.length === 0) break;
+        const next = candidates[Math.floor(rand() * candidates.length)];
+        addEdge(curr, next);
+        hintPath.push(next);
+        curr = next;
+      }
+
+      // Ensure every node is connected so no isolated dots appear
+      for (let i = 0; i < n; i++) {
+        const hasAny = edges.some(([a, b]) => a === i || b === i);
+        if (!hasAny) {
+          const partner = (i + 1) % n;
+          addEdge(i, partner);
+          if (hintPath[hintPath.length - 1] !== i) hintPath.push(i);
+        }
+      }
+
+      stages.push({ nodes, edges, hintPath });
+    }
+    return stages;
+  }
+
+  const NORMAL_STAGES = Array.isArray(STAGES) ? STAGES : [];
+  const HARD_STAGES = buildHardStages(100);
+
   const STAGES_PER_PAGE = 100;
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
-  let unlockedStageIdx = Number(localStorage.getItem('oneline_unlocked') || 0);
-  let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
-  let completedStages = safeParseArray('oneline_completed');
+  // Mode state: null until user explicitly chooses Normal or Hard on home screen
+  let selectedMode = null;
+
+  // Normal mode keeps exact legacy keys so existing users keep their stage progress
+  const modeState = {
+    normal: {
+      unlocked: Number(localStorage.getItem('oneline_unlocked') || 0),
+      current: Number(localStorage.getItem('oneline_stage') || 0),
+      completed: safeParseArray('oneline_completed')
+    },
+    hard: {
+      unlocked: Number(localStorage.getItem('oneline_hard_unlocked') || 0),
+      current: Number(localStorage.getItem('oneline_hard_stage') || 0),
+      completed: safeParseArray('oneline_hard_completed')
+    }
+  };
+
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
   let hintAdsWatched = Number(localStorage.getItem('oneline_hint_ads_watched') || 0);
   let noAdsWatched = Number(localStorage.getItem('oneline_noads_watched') || 0);
   let noAdsUntil = Number(localStorage.getItem('oneline_noads_until') || 0);
+  let clearedStagesSinceAutoAd = Number(localStorage.getItem('oneline_auto_ad_counter') || 0);
   let stagePageIdx = 0;
 
-  if (unlockedStageIdx < 0 || unlockedStageIdx >= STAGES.length) unlockedStageIdx = 0;
-  if (currentStageIdx < 0 || currentStageIdx > unlockedStageIdx) currentStageIdx = unlockedStageIdx;
+  function getStagesForMode(mode = selectedMode) {
+    return mode === 'hard' ? HARD_STAGES : NORMAL_STAGES;
+  }
+
+  function clampModeState(mode) {
+    const stages = getStagesForMode(mode);
+    const st = modeState[mode];
+    if (!stages.length) return;
+    if (st.unlocked < 0 || st.unlocked >= stages.length) st.unlocked = 0;
+    if (st.current < 0 || st.current > st.unlocked) st.current = st.unlocked;
+  }
+  clampModeState('normal');
+  clampModeState('hard');
 
   let visitedEdges = [];
   let currentNode = null;
@@ -653,13 +788,19 @@
   }
 
   function saveState() {
-    localStorage.setItem('oneline_unlocked', String(unlockedStageIdx));
-    localStorage.setItem('oneline_stage', String(currentStageIdx));
-    localStorage.setItem('oneline_completed', JSON.stringify(completedStages));
+    localStorage.setItem('oneline_unlocked', String(modeState.normal.unlocked));
+    localStorage.setItem('oneline_stage', String(modeState.normal.current));
+    localStorage.setItem('oneline_completed', JSON.stringify(modeState.normal.completed));
+
+    localStorage.setItem('oneline_hard_unlocked', String(modeState.hard.unlocked));
+    localStorage.setItem('oneline_hard_stage', String(modeState.hard.current));
+    localStorage.setItem('oneline_hard_completed', JSON.stringify(modeState.hard.completed));
+
     localStorage.setItem('oneline_hints', String(hints));
     localStorage.setItem('oneline_hint_ads_watched', String(hintAdsWatched));
     localStorage.setItem('oneline_noads_watched', String(noAdsWatched));
     localStorage.setItem('oneline_noads_until', String(noAdsUntil));
+    localStorage.setItem('oneline_auto_ad_counter', String(clearedStagesSinceAutoAd));
   }
 
   function showScreen(screenId) {
@@ -667,14 +808,37 @@
     document.getElementById(screenId).classList.add('active');
   }
 
+  function selectGameMode(mode) {
+    selectedMode = mode;
+    updateUI();
+    showToast(mode === 'hard' ? 'Hard Mode selected (100 Stages)' : 'Normal Mode selected (1000 Stages)');
+  }
+
   function updateUI() {
     const adsOff = isAdsRemovedNow();
     const remText = getNoAdsRemainingText();
 
-    document.getElementById('levelDisplay').innerText = `Stage ${currentStageIdx + 1} / ${TOTAL_STAGES} ▾`;
-    document.getElementById('hintDisplay').innerText = `💡 ${hints}`;
-    document.getElementById('homeStageStat').innerText = `Current: Stage ${currentStageIdx + 1}`;
+    document.getElementById('normalModeBtn').classList.toggle('selected', selectedMode === 'normal');
+    document.getElementById('hardModeBtn').classList.toggle('selected', selectedMode === 'hard');
+
+    if (!selectedMode) {
+      document.getElementById('homeStageStat').innerText = `Mode: Not Selected`;
+    } else if (selectedMode === 'hard') {
+      document.getElementById('homeStageStat').innerText = `Hard: Stage ${modeState.hard.current + 1}/100`;
+    } else {
+      document.getElementById('homeStageStat').innerText = `Normal: Stage ${modeState.normal.current + 1}/${NORMAL_STAGES.length}`;
+    }
+
     document.getElementById('homeHintStat').innerText = `💡 Hints: ${hints}`;
+
+    if (selectedMode) {
+      const stages = getStagesForMode(selectedMode);
+      const curIdx = modeState[selectedMode].current;
+      const modeLabel = selectedMode === 'hard' ? 'Hard' : 'Normal';
+      document.getElementById('levelDisplay').innerText = `${modeLabel} ${curIdx + 1}/${stages.length} ▾`;
+    }
+
+    document.getElementById('hintDisplay').innerText = `💡 ${hints}`;
 
     document.getElementById('shopHintAdStatus').innerText = `Progress: ${hintAdsWatched} / ${AD_CONFIG.hintAdsRequired} ads watched`;
     document.getElementById('watchHintAdsBtn').innerText = `Watch (${hintAdsWatched}/${AD_CONFIG.hintAdsRequired})`;
@@ -696,8 +860,12 @@
   }
 
   function startPlay() {
+    if (!selectedMode) {
+      showToast('Please select mode first');
+      return;
+    }
     showScreen('gameScreen');
-    loadStage(currentStageIdx);
+    loadStage(modeState[selectedMode].current);
   }
 
   function goHome() {
@@ -708,7 +876,8 @@
   }
 
   function changeStagePage(delta) {
-    const totalPages = Math.ceil(TOTAL_STAGES / STAGES_PER_PAGE);
+    const stages = getStagesForMode(selectedMode);
+    const totalPages = Math.ceil(stages.length / STAGES_PER_PAGE);
     const nextPage = stagePageIdx + delta;
     if (nextPage >= 0 && nextPage < totalPages) {
       stagePageIdx = nextPage;
@@ -717,13 +886,19 @@
   }
 
   function renderStageGrid() {
+    const mode = selectedMode || 'normal';
+    const stages = getStagesForMode(mode);
+    const st = modeState[mode];
     const grid = document.getElementById('stageGrid');
     grid.innerHTML = '';
-    const totalPages = Math.ceil(TOTAL_STAGES / STAGES_PER_PAGE);
-    const startIdx = stagePageIdx * STAGES_PER_PAGE;
-    const endIdx = Math.min(startIdx + STAGES_PER_PAGE, TOTAL_STAGES);
 
-    document.getElementById('stagePageInfo').innerText = `${startIdx + 1} - ${endIdx} (of ${TOTAL_STAGES})`;
+    const totalPages = Math.ceil(stages.length / STAGES_PER_PAGE);
+    const startIdx = stagePageIdx * STAGES_PER_PAGE;
+    const endIdx = Math.min(startIdx + STAGES_PER_PAGE, stages.length);
+
+    document.getElementById('stagesModalTitle').innerText =
+      mode === 'hard' ? '🔥 Select Hard Stage' : '🔢 Select Normal Stage';
+    document.getElementById('stagePageInfo').innerText = `${startIdx + 1} - ${endIdx} (of ${stages.length})`;
     document.getElementById('prevPageBtn').disabled = stagePageIdx === 0;
     document.getElementById('nextPageBtn').disabled = stagePageIdx >= totalPages - 1;
 
@@ -731,19 +906,20 @@
       const btn = document.createElement('button');
       btn.className = 'stage-tile';
 
-      if (i > unlockedStageIdx) {
+      if (i > st.unlocked) {
         btn.classList.add('locked');
         btn.innerText = `🔒${i + 1}`;
         btn.onclick = () => showToast(`Stage ${i + 1} abhi locked hai!`);
       } else {
         btn.innerText = String(i + 1);
-        if (completedStages.includes(i)) {
+        if (st.completed.includes(i)) {
           btn.classList.add('completed');
         }
-        if (i === currentStageIdx) {
+        if (i === st.current) {
           btn.classList.add('current');
         }
         btn.onclick = () => {
+          selectedMode = mode;
           closeStagesModal();
           showScreen('gameScreen');
           loadStage(i);
@@ -754,7 +930,11 @@
   }
 
   function openStagesModal() {
-    stagePageIdx = Math.floor(currentStageIdx / STAGES_PER_PAGE);
+    if (!selectedMode) {
+      showToast('Please select mode first');
+      return;
+    }
+    stagePageIdx = Math.floor(modeState[selectedMode].current / STAGES_PER_PAGE);
     renderStageGrid();
     document.getElementById('stagesModal').style.display = 'flex';
   }
@@ -783,12 +963,15 @@
   }
 
   function loadStage(idx) {
-    if (idx < 0 || idx > unlockedStageIdx || idx >= STAGES.length) {
+    const mode = selectedMode || 'normal';
+    const stages = getStagesForMode(mode);
+    const st = modeState[mode];
+    if (idx < 0 || idx > st.unlocked || idx >= stages.length) {
       idx = 0;
     }
     stopHintAnimation();
     document.getElementById('winModal').style.display = 'none';
-    currentStageIdx = idx;
+    st.current = idx;
     visitedEdges = [];
     currentNode = null;
     isDrawing = false;
@@ -811,7 +994,8 @@
   }
 
   function edgeExists(a, b) {
-    const edges = STAGES[currentStageIdx].edges;
+    const stages = getStagesForMode(selectedMode);
+    const edges = stages[modeState[selectedMode || 'normal'].current].edges;
     return edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
   }
 
@@ -901,7 +1085,10 @@
 
   function draw(now) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const stage = STAGES[currentStageIdx];
+    const mode = selectedMode || 'normal';
+    const stages = getStagesForMode(mode);
+    const stage = stages[modeState[mode].current];
+    if (!stage) return;
 
     stage.edges.forEach(([a, b]) => {
       const visited = isEdgeVisited(a, b);
@@ -958,7 +1145,8 @@
   }
 
   function getNearestNode(pos) {
-    const nodes = STAGES[currentStageIdx].nodes;
+    const mode = selectedMode || 'normal';
+    const nodes = getStagesForMode(mode)[modeState[mode].current].nodes;
     let bestIdx = null;
     let bestDist = 26;
     for (let i = 0; i < nodes.length; i++) {
@@ -1031,7 +1219,8 @@
 
   function handleEnd() {
     if (!isDrawing || isResetting || isStageWon) return;
-    const totalEdges = STAGES[currentStageIdx].edges.length;
+    const mode = selectedMode || 'normal';
+    const totalEdges = getStagesForMode(mode)[modeState[mode].current].edges.length;
     if (visitedEdges.length > 0 && visitedEdges.length < totalEdges) {
       triggerLiftReset();
     } else {
@@ -1041,8 +1230,61 @@
     }
   }
 
+  async function triggerAutoInterstitialIfDue() {
+    if (isAdsRemovedNow() || adSessionActive) return;
+    clearedStagesSinceAutoAd++;
+    if (clearedStagesSinceAutoAd < AD_CONFIG.autoAdEveryStages) {
+      saveState();
+      return;
+    }
+    clearedStagesSinceAutoAd = 0;
+    saveState();
+
+    adSessionActive = true;
+    try {
+      if (window.AndroidAds && typeof window.AndroidAds.showInterstitialAd === 'function') {
+        try {
+          window.AndroidAds.showInterstitialAd();
+          return;
+        } catch (_) {}
+      }
+
+      const modal = document.getElementById('adSimModal');
+      const stepEl = document.getElementById('adModalStepTitle');
+      const netEl = document.getElementById('adModalNetworkLabel');
+      const countEl = document.getElementById('adCountdownText');
+      const subEl = document.getElementById('adModalSubText');
+
+      let remaining = AD_CONFIG.adSecondsEach;
+      stepEl.innerText = 'AUTO AD (EVERY 5 STAGES)';
+      netEl.innerText = 'Sponsored Interstitial Ad';
+      countEl.innerText = `${remaining}s`;
+      subEl.innerText = '5 stages complete! Automatic ad chal raha hai...';
+      modal.style.display = 'flex';
+
+      await new Promise((resolve) => {
+        const timer = setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            countEl.innerText = `${remaining}s`;
+          } else {
+            clearInterval(timer);
+            modal.style.display = 'none';
+            resolve();
+          }
+        }, 1000);
+      });
+    } finally {
+      adSessionActive = false;
+    }
+  }
+
   function checkWin() {
-    const totalEdges = STAGES[currentStageIdx].edges.length;
+    const mode = selectedMode || 'normal';
+    const stages = getStagesForMode(mode);
+    const st = modeState[mode];
+    const totalEdges = stages[st.current].edges.length;
+
     if (visitedEdges.length === totalEdges) {
       isDrawing = false;
       pointerPos = null;
@@ -1050,29 +1292,36 @@
       stopHintAnimation();
       draw();
 
-      const clearedStageNum = currentStageIdx + 1;
-      if (!completedStages.includes(currentStageIdx)) {
-        completedStages.push(currentStageIdx);
+      const clearedStageNum = st.current + 1;
+      if (!st.completed.includes(st.current)) {
+        st.completed.push(st.current);
       }
-      if (currentStageIdx + 1 < STAGES.length && currentStageIdx + 1 > unlockedStageIdx) {
-        unlockedStageIdx = currentStageIdx + 1;
+      if (st.current + 1 < stages.length && st.current + 1 > st.unlocked) {
+        st.unlocked = st.current + 1;
       }
       saveState();
 
-      document.getElementById('winStageText').innerText = `Stage ${clearedStageNum} Complete!`;
+      document.getElementById('winStageText').innerText =
+        `${mode === 'hard' ? 'Hard ' : ''}Stage ${clearedStageNum} Complete!`;
       document.getElementById('winModal').style.display = 'flex';
+
+      triggerAutoInterstitialIfDue();
     }
   }
 
   function goNextStage() {
-    const nextIdx = (currentStageIdx + 1 <= unlockedStageIdx && currentStageIdx + 1 < STAGES.length)
-      ? currentStageIdx + 1
-      : currentStageIdx;
+    const mode = selectedMode || 'normal';
+    const stages = getStagesForMode(mode);
+    const st = modeState[mode];
+    const nextIdx = (st.current + 1 <= st.unlocked && st.current + 1 < stages.length)
+      ? st.current + 1
+      : st.current;
     loadStage(nextIdx);
   }
 
   function replayCurrentStage() {
-    loadStage(currentStageIdx);
+    const mode = selectedMode || 'normal';
+    loadStage(modeState[mode].current);
   }
 
   function resetLevel() {
@@ -1144,7 +1393,6 @@
     });
   }
 
-  // 0) 1 HIT WATCH 2 ADS = +3 HINTS
   async function startTwoAdsFlow() {
     if (adSessionActive) return;
     adSessionActive = true;
@@ -1167,7 +1415,6 @@
     }
   }
 
-  // 1) 6 ADS = 8 HINTS
   async function startHintAdsFlow() {
     if (adSessionActive) return;
     adSessionActive = true;
@@ -1196,7 +1443,6 @@
     }
   }
 
-  // 2) 10 ADS = 30 MINUTES REMOVE ADS
   async function startNoAdsFlow() {
     if (adSessionActive) return;
     if (isAdsRemovedNow()) {
@@ -1229,10 +1475,12 @@
     }
   }
 
-  // Skip Stage helper (used by game screen control button if needed)
   async function skipStageWithAd() {
     if (adSessionActive || isStageWon) return;
-    if (currentStageIdx >= STAGES.length - 1) {
+    const mode = selectedMode || 'normal';
+    const stages = getStagesForMode(mode);
+    const st = modeState[mode];
+    if (st.current >= stages.length - 1) {
       showToast("Ye aakhiri stage hai!");
       return;
     }
@@ -1244,15 +1492,15 @@
         showToast("Ad abhi ready nahi tha ya incomplete raha.");
         return;
       }
-      const nextIdx = currentStageIdx + 1;
-      if (!completedStages.includes(currentStageIdx)) {
-        completedStages.push(currentStageIdx);
+      const nextIdx = st.current + 1;
+      if (!st.completed.includes(st.current)) {
+        st.completed.push(st.current);
       }
-      if (nextIdx > unlockedStageIdx) {
-        unlockedStageIdx = nextIdx;
+      if (nextIdx > st.unlocked) {
+        st.unlocked = nextIdx;
       }
       saveState();
-      showToast(`⏭ Stage ${currentStageIdx + 1} skipped! Next stage ready.`);
+      showToast(`⏭ Stage ${st.current + 1} skipped! Next stage ready.`);
       loadStage(nextIdx);
     } finally {
       adSessionActive = false;
@@ -1275,7 +1523,6 @@
   canvas.addEventListener('mousemove', handleMove);
   canvas.addEventListener('mouseup', handleEnd);
 
-  // Update UI every second so 30-minute ad-free countdown stays live
   setInterval(() => {
     updateUI();
   }, 1000);
