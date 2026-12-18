@@ -578,6 +578,15 @@
   };
   // =========================================================================
 
+  function safeParseArray(key) {
+    try {
+      const val = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(val) ? val : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
   const TOTAL_STAGES = STAGES.length;
   const STAGES_PER_PAGE = 100;
   const canvas = document.getElementById('gameCanvas');
@@ -585,7 +594,7 @@
 
   let unlockedStageIdx = Number(localStorage.getItem('oneline_unlocked') || 0);
   let currentStageIdx = Number(localStorage.getItem('oneline_stage') || 0);
-  let completedStages = JSON.parse(localStorage.getItem('oneline_completed') || '[]');
+  let completedStages = safeParseArray('oneline_completed');
   let hints = Number(localStorage.getItem('oneline_hints') ?? 3);
   let hintAdsWatched = Number(localStorage.getItem('oneline_hint_ads_watched') || 0);
   let noAdsWatched = Number(localStorage.getItem('oneline_noads_watched') || 0);
