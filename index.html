@@ -461,8 +461,6 @@
     <div class="home-stats">
       <div class="stat-pill" id="homeStageStat">Current: Stage 1</div>
       <div class="stat-pill" id="homeHintStat">💡 Hints: 3</div>
-      <div class="stat-pill" id="homeAdHintStat">🎬 Hint Ads: 0/6</div>
-      <div class="stat-pill" id="homeNoAdsStat">🚫 Ads: ON</div>
     </div>
   </div>
 
@@ -668,8 +666,6 @@
     document.getElementById('hintDisplay').innerText = `💡 ${hints}`;
     document.getElementById('homeStageStat').innerText = `Current: Stage ${currentStageIdx + 1}`;
     document.getElementById('homeHintStat').innerText = `💡 Hints: ${hints}`;
-    document.getElementById('homeAdHintStat').innerText = `🎬 Hint Ads: ${hintAdsWatched}/${AD_CONFIG.hintAdsRequired}`;
-    document.getElementById('homeNoAdsStat').innerText = adsOff ? `🚫 Ad-Free: ${remText}` : `🚫 Ads: ON`;
 
     document.getElementById('shopHintAdStatus').innerText = `Progress: ${hintAdsWatched} / ${AD_CONFIG.hintAdsRequired} ads watched`;
     document.getElementById('watchHintAdsBtn').innerText = `Watch (${hintAdsWatched}/${AD_CONFIG.hintAdsRequired})`;
